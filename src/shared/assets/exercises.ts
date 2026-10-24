@@ -1,4 +1,4 @@
-// Approved Batches 01–02 (EX-001–EX-020) are bound below. EX-021+ remain reservations.
+// Approved Batches 01–03 (EX-001–EX-030) are bound below. EX-031+ remain reservations.
 // Metro requires literal local paths; there are no remote image sources.
 // One local handle serves hero and thumbnail. No URI/remote image sources.
 export const exerciseArtworkReservations = {
@@ -86,4 +86,14 @@ export const exerciseImageAssets: Readonly<Record<string, number | undefined>> =
   'EX-018-dumbbell-shoulder-press': require('../../../assets/exercises/app/EX-018-dumbbell-shoulder-press.png'),
   'EX-019-arnold-press': require('../../../assets/exercises/app/EX-019-arnold-press.png'),
   'EX-020-dumbbell-lateral-raise': require('../../../assets/exercises/app/EX-020-dumbbell-lateral-raise.png'),
+  'EX-021-dumbbell-front-raise': require('../../../assets/exercises/app/EX-021-dumbbell-front-raise.png'),
+  'EX-022-rear-delt-fly': require('../../../assets/exercises/app/EX-022-rear-delt-fly.png'),
+  'EX-023-face-pull': require('../../../assets/exercises/app/EX-023-face-pull.png'),
+  'EX-024-shrug': require('../../../assets/exercises/app/EX-024-shrug.png'),
+  'EX-025-barbell-curl': require('../../../assets/exercises/app/EX-025-barbell-curl.png'),
+  'EX-026-dumbbell-curl': require('../../../assets/exercises/app/EX-026-dumbbell-curl.png'),
+  'EX-027-hammer-curl': require('../../../assets/exercises/app/EX-027-hammer-curl.png'),
+  'EX-028-preacher-curl': require('../../../assets/exercises/app/EX-028-preacher-curl.png'),
+  'EX-029-cable-biceps-curl': require('../../../assets/exercises/app/EX-029-cable-biceps-curl.png'),
+  'EX-030-triceps-pushdown': require('../../../assets/exercises/app/EX-030-triceps-pushdown.png'),
 });

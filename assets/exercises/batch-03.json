@@ -1,0 +1,146 @@
+{
+  "batch": "03",
+  "status": "approved-continuation",
+  "exercises": "EX-021–EX-030",
+  "originalDimensions": [
+    1536,
+    1024
+  ],
+  "appDimensions": [
+    1200,
+    800
+  ],
+  "processing": "macOS sips --resampleWidth 1200; same 3:2 canvas, no cropping/recoloring/generation; originals unchanged",
+  "entries": [
+    {
+      "catalogNumber": "EX-021",
+      "exerciseId": "dumbbell-front-raise",
+      "nameRu": "Подъём гантелей перед собой",
+      "filename": "EX-021-dumbbell-front-raise.png",
+      "sourceFilename": "21.png",
+      "originalFile": "assets/exercises/originals/EX-021-dumbbell-front-raise.png",
+      "appFile": "assets/exercises/app/EX-021-dumbbell-front-raise.png",
+      "originalSha256": "7c8f338b30b8b796b877bb8dca9ea5a038416528e7c9956f832a104bb255a308",
+      "appSha256": "a11d5074fa9209e0dc248a453826784cdadb14051847070eb9254c8e1d01d840",
+      "originalBytes": 1716806,
+      "appBytes": 1114736
+    },
+    {
+      "catalogNumber": "EX-022",
+      "exerciseId": "rear-delt-fly",
+      "nameRu": "Обратное разведение гантелей",
+      "filename": "EX-022-rear-delt-fly.png",
+      "sourceFilename": "22.png",
+      "originalFile": "assets/exercises/originals/EX-022-rear-delt-fly.png",
+      "appFile": "assets/exercises/app/EX-022-rear-delt-fly.png",
+      "originalSha256": "a23d701401b033c9484ba51d604bbb7306d11da75630ac5f0e27f39fa9642753",
+      "appSha256": "2228aef47ef6d682f0e425ca453e520633d5c202db3a41ab65c39f03913fd00a",
+      "originalBytes": 1758851,
+      "appBytes": 1146465
+    },
+    {
+      "catalogNumber": "EX-023",
+      "exerciseId": "face-pull",
+      "nameRu": "Face Pull",
+      "filename": "EX-023-face-pull.png",
+      "sourceFilename": "23.png",
+      "originalFile": "assets/exercises/originals/EX-023-face-pull.png",
+      "appFile": "assets/exercises/app/EX-023-face-pull.png",
+      "originalSha256": "2dd65414e3a3f447e79f1de3ec7459c9f3672566eca223cff275258eda39c73a",
+      "appSha256": "7d9ca1bb7bc5e3d0a163964d578f47becf951b55e459199f68dca6aa3110886d",
+      "originalBytes": 1707713,
+      "appBytes": 1123374
+    },
+    {
+      "catalogNumber": "EX-024",
+      "exerciseId": "shrug",
+      "nameRu": "Шраги",
+      "filename": "EX-024-shrug.png",
+      "sourceFilename": "24.png",
+      "originalFile": "assets/exercises/originals/EX-024-shrug.png",
+      "appFile": "assets/exercises/app/EX-024-shrug.png",
+      "originalSha256": "e700b4645cb765e9995ed2b9d2c904da1be6cc1ec555a865ca82fb6552308760",
+      "appSha256": "ae8f58a268115136e227ebb791f62865b5a6825ae6ddc46a223bfc1cc835aa26",
+      "originalBytes": 1713584,
+      "appBytes": 1129483
+    },
+    {
+      "catalogNumber": "EX-025",
+      "exerciseId": "barbell-curl",
+      "nameRu": "Сгибание рук со штангой",
+      "filename": "EX-025-barbell-curl.png",
+      "sourceFilename": "25.png",
+      "originalFile": "assets/exercises/originals/EX-025-barbell-curl.png",
+      "appFile": "assets/exercises/app/EX-025-barbell-curl.png",
+      "originalSha256": "afe6e28d094f1a32abd89a0b3774cd62aa4e90ebcf6e387b91703bae18004540",
+      "appSha256": "61dc6b4376b9b330cae9e7183f93ebd39fda79fb57b898c20880b11938feeb45",
+      "originalBytes": 1703451,
+      "appBytes": 1118450
+    },
+    {
+      "catalogNumber": "EX-026",
+      "exerciseId": "dumbbell-curl",
+      "nameRu": "Сгибание рук с гантелями",
+      "filename": "EX-026-dumbbell-curl.png",
+      "sourceFilename": "26.png",
+      "originalFile": "assets/exercises/originals/EX-026-dumbbell-curl.png",
+      "appFile": "assets/exercises/app/EX-026-dumbbell-curl.png",
+      "originalSha256": "fd84f8a3f8edd4bf1f87583a2412aa4ce8a69e8a7c2dc74c0d8648c77b8479a1",
+      "appSha256": "d361f97e4e4339f69a451e06e3473ca3af173e2b8f8f4cf9e063c0271a821e9d",
+      "originalBytes": 1710970,
+      "appBytes": 1122280
+    },
+    {
+      "catalogNumber": "EX-027",
+      "exerciseId": "hammer-curl",
+      "nameRu": "Молотковые сгибания",
+      "filename": "EX-027-hammer-curl.png",
+      "sourceFilename": "27.png",
+      "originalFile": "assets/exercises/originals/EX-027-hammer-curl.png",
+      "appFile": "assets/exercises/app/EX-027-hammer-curl.png",
+      "originalSha256": "f937540982ea374dc12c2ca614839b7cea001f7d7c604bb36ce0e5ab46ccad34",
+      "appSha256": "2a2478344c3cae730b99bb8072583b1669646a5b9a4d2bb3724db6cfe1236f7a",
+      "originalBytes": 1664029,
+      "appBytes": 1100380
+    },
+    {
+      "catalogNumber": "EX-028",
+      "exerciseId": "preacher-curl",
+      "nameRu": "Сгибание рук на скамье Скотта",
+      "filename": "EX-028-preacher-curl.png",
+      "sourceFilename": "28.png",
+      "originalFile": "assets/exercises/originals/EX-028-preacher-curl.png",
+      "appFile": "assets/exercises/app/EX-028-preacher-curl.png",
+      "originalSha256": "e6dc59f4f1e7dc66455003b150a050292231fb3bb3ae677105ccb0f05d768ce8",
+      "appSha256": "12b635de3e9128b53b23fe0a31574ecef888094d1fa1c41554e75ca6474d7500",
+      "originalBytes": 1821095,
+      "appBytes": 1204957
+    },
+    {
+      "catalogNumber": "EX-029",
+      "exerciseId": "cable-biceps-curl",
+      "nameRu": "Сгибание рук на нижнем блоке",
+      "filename": "EX-029-cable-biceps-curl.png",
+      "sourceFilename": "29.png",
+      "originalFile": "assets/exercises/originals/EX-029-cable-biceps-curl.png",
+      "appFile": "assets/exercises/app/EX-029-cable-biceps-curl.png",
+      "originalSha256": "14ca825d633831d5b24a6a712be55bdc6c69a93e5bd1ade27f2f7f6c8eab2f49",
+      "appSha256": "ca5e0628081d3b1db9547a3487ab69a38c9250d4ba2d1849f3836fa16ea7742a",
+      "originalBytes": 1743260,
+      "appBytes": 1173239
+    },
+    {
+      "catalogNumber": "EX-030",
+      "exerciseId": "triceps-pushdown",
+      "nameRu": "Разгибание рук на блоке",
+      "filename": "EX-030-triceps-pushdown.png",
+      "sourceFilename": "30.png",
+      "originalFile": "assets/exercises/originals/EX-030-triceps-pushdown.png",
+      "appFile": "assets/exercises/app/EX-030-triceps-pushdown.png",
+      "originalSha256": "2d48baac4cb4b6959e7bf3f8ef3a215159e2753e92e4bf19bcfdf6998b33eb64",
+      "appSha256": "6c40f2f0a2fbb0bd21a059ac48c31fe4a675c5722cbb89cb46f842d67f7dd00b",
+      "originalBytes": 1714572,
+      "appBytes": 1159432
+    }
+  ]
+}

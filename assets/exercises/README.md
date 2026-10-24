@@ -13,7 +13,7 @@ Produce/review ten images → approve the complete batch → integrate only thos
 | --- | --- | --- |
 | 01 | EX-001–EX-010 | Approved visual master; integrated |
 | 02 | EX-011–EX-020 | Approved continuation; integrated |
-| 03 | EX-021–EX-030 | Not started |
+| 03 | EX-021–EX-030 | Approved continuation; integrated |
 | 04 | EX-031–EX-040 | Not started |
 | 05 | EX-041–EX-050 | Not started |
 | 06 | EX-051–EX-060 | Not started |
@@ -21,7 +21,7 @@ Produce/review ten images → approve the complete batch → integrate only thos
 These are art-production batches, not exercise-domain behavior. Use permanent EX
 numbers and canonical IDs, never the alphabetically sorted UI list's positions.
 No exercise records, IDs, instructions or media keys changed in this integration.
-EX-021+ retain their existing unbound-key/fallback behavior.
+EX-031+ retain their existing unbound-key/fallback behavior.
 
 ## Batch 01 mapping and provenance
 
@@ -94,8 +94,37 @@ existing text instructions describe standing. Both supplied artwork and catalog
 text remain unchanged under this integration's scope. Product/content review can
 resolve that discrepancy separately; this does not create a new catalog variant.
 
-`src/shared/assets/exercises.ts` retains all 60 reservations, and binds exactly twenty
-existing files across approved Batches 01–02 with literal static require calls. No dynamic paths or remote image
+## Batch 03 — approved continuation
+
+Batch 03 (EX-021–EX-030) extends the same Batch 01 visual master; it does not
+replace the visual specification. All ten newly approved `21.png`–`30.png` sources
+were visually verified against the current catalog and differ from the earlier
+reviewed files (EX-022 was previously missing). The rejected set was not reused.
+The final sources were moved byte-for-byte into `originals/`; provenance and
+original/runtime SHA-256 values use the existing schema in [batch-03.json](batch-03.json).
+
+| Number | Existing stable ID | Russian name | Source → canonical archive/runtime filename |
+| --- | --- | --- | --- |
+| EX-021 | dumbbell-front-raise | Подъём гантелей перед собой | 21.png → EX-021-dumbbell-front-raise.png |
+| EX-022 | rear-delt-fly | Обратное разведение гантелей | 22.png → EX-022-rear-delt-fly.png |
+| EX-023 | face-pull | Face Pull | 23.png → EX-023-face-pull.png |
+| EX-024 | shrug | Шраги | 24.png → EX-024-shrug.png |
+| EX-025 | barbell-curl | Сгибание рук со штангой | 25.png → EX-025-barbell-curl.png |
+| EX-026 | dumbbell-curl | Сгибание рук с гантелями | 26.png → EX-026-dumbbell-curl.png |
+| EX-027 | hammer-curl | Молотковые сгибания | 27.png → EX-027-hammer-curl.png |
+| EX-028 | preacher-curl | Сгибание рук на скамье Скотта | 28.png → EX-028-preacher-curl.png |
+| EX-029 | cable-biceps-curl | Сгибание рук на нижнем блоке | 29.png → EX-029-cable-biceps-curl.png |
+| EX-030 | triceps-pushdown | Разгибание рук на блоке | 30.png → EX-030-triceps-pushdown.png |
+
+Runtime processing is unchanged: `sips --resampleWidth 1200`, 1536×1024 →
+1200×800 PNG, complete two-panel 3:2 canvas, no creative edits or cropping.
+Originals total 17,254,331 bytes; runtime assets total 11,392,796 bytes (about
+34% smaller). A single runtime file serves both hero and thumbnail with contain.
+Batch 01/02 archives, runtime images and manifests remain unchanged. Batch 04
+source PNGs and its local source review are preserved; EX-031+ remain fallbacks.
+
+`src/shared/assets/exercises.ts` retains all 60 reservations, and binds exactly thirty
+existing files across approved Batches 01–03 with literal static require calls. No dynamic paths or remote image
 hosting. Originals are never imported/bundled. After approval, future images follow
 this same registry convention, with EX-061+ reserved for later catalog additions.
 Public numbers and canonical IDs are permanent; retired numbers are never reused.
@@ -145,14 +174,14 @@ source, never an unrecorded edit of the archive.
 
 ## Validation and workspace
 
-`npm run test:exercises` verifies the catalog/media contract, exactly twenty real static
-imports, source/runtime hashes, dimensions, canonical mapping and EX-021+ fallback.
+`npm run test:exercises` verifies the catalog/media contract, exactly thirty real static
+imports, source/runtime hashes, dimensions, canonical mapping and EX-031+ fallback.
 Node tests use a narrow PNG-import stub because numeric image handles are supplied
 by Metro; Expo export and native simulator checks validate actual bundling/decoding.
 No lint command/configuration is installed; do not add one for this batch.
 
 Integration captures belong only in
-`.artifacts/screenshots/exercise-art-batch-02/` for Batch 02; temporary checks/logs
-belong in `.artifacts/exercise-art-batch-02/`. Batch 01 captures remain in their
-existing batch-01 directories. Both remain gitignored. Do not create Desktop
-task folders. Batch 03 is not started by this work.
+`.artifacts/screenshots/exercise-art-batch-03/` for Batch 03; temporary checks/logs
+belong in `.artifacts/exercise-art-batch-03/`. Previous captures remain in their
+existing batch directories. Both remain gitignored. Do not create Desktop task
+folders. Batch 04 is not integrated by this work.
