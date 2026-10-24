@@ -1,0 +1,146 @@
+{
+  "batch": "04",
+  "status": "approved-continuation",
+  "exercises": "EX-031–EX-040",
+  "originalDimensions": [
+    1536,
+    1024
+  ],
+  "appDimensions": [
+    1200,
+    800
+  ],
+  "processing": "macOS sips --resampleWidth 1200; same 3:2 canvas, no cropping/recoloring/generation; originals unchanged",
+  "entries": [
+    {
+      "catalogNumber": "EX-031",
+      "exerciseId": "lying-triceps-extension",
+      "nameRu": "Французский жим",
+      "filename": "EX-031-lying-triceps-extension.png",
+      "sourceFilename": "31.png",
+      "originalFile": "assets/exercises/originals/EX-031-lying-triceps-extension.png",
+      "appFile": "assets/exercises/app/EX-031-lying-triceps-extension.png",
+      "originalSha256": "2f238e1766c65e385668c68bf8714d540c702d6c8b5b30609dca8412620f7c30",
+      "appSha256": "d0db9f87e18bd9807b095c258ebb9e7685e6c565c1ecda9a79242915375c5fd7",
+      "originalBytes": 1867225,
+      "appBytes": 1190204
+    },
+    {
+      "catalogNumber": "EX-032",
+      "exerciseId": "overhead-triceps-extension",
+      "nameRu": "Разгибание гантели из-за головы",
+      "filename": "EX-032-overhead-triceps-extension.png",
+      "sourceFilename": "32.png",
+      "originalFile": "assets/exercises/originals/EX-032-overhead-triceps-extension.png",
+      "appFile": "assets/exercises/app/EX-032-overhead-triceps-extension.png",
+      "originalSha256": "de36c0d6182f9600a6800b48ca60d174bbcc6800721f85de222c16482489f7af",
+      "appSha256": "5d6d140d8528b79ed49da3e49825cb3f9e6b957772a6a64d7204477f4988bcc7",
+      "originalBytes": 1818191,
+      "appBytes": 1158425
+    },
+    {
+      "catalogNumber": "EX-033",
+      "exerciseId": "close-grip-bench-press",
+      "nameRu": "Узкий жим штанги лёжа",
+      "filename": "EX-033-close-grip-bench-press.png",
+      "sourceFilename": "33.png",
+      "originalFile": "assets/exercises/originals/EX-033-close-grip-bench-press.png",
+      "appFile": "assets/exercises/app/EX-033-close-grip-bench-press.png",
+      "originalSha256": "d122aaa22bed0d0feae75c3b558106bae222864a643606d319dfe60680dfc800",
+      "appSha256": "a525cebcf6c636452701daac8b740fc4198d8f7f8c32dc179564effee3fb97fb",
+      "originalBytes": 1793742,
+      "appBytes": 1157197
+    },
+    {
+      "catalogNumber": "EX-034",
+      "exerciseId": "overhead-cable-triceps-extension",
+      "nameRu": "Разгибание рук на блоке над головой",
+      "filename": "EX-034-overhead-cable-triceps-extension.png",
+      "sourceFilename": "34.png",
+      "originalFile": "assets/exercises/originals/EX-034-overhead-cable-triceps-extension.png",
+      "appFile": "assets/exercises/app/EX-034-overhead-cable-triceps-extension.png",
+      "originalSha256": "54c64e0ca18e981441d7babce6da16cc1d7d6d0b9ccc76d0b8385b04ff74c95b",
+      "appSha256": "b67beefa4fc1cd26c6fb43eefa5fe1b5e49bd0321b90c591f2b73d9c518c3272",
+      "originalBytes": 1782601,
+      "appBytes": 1160274
+    },
+    {
+      "catalogNumber": "EX-035",
+      "exerciseId": "barbell-back-squat",
+      "nameRu": "Приседания со штангой",
+      "filename": "EX-035-barbell-back-squat.png",
+      "sourceFilename": "35.png",
+      "originalFile": "assets/exercises/originals/EX-035-barbell-back-squat.png",
+      "appFile": "assets/exercises/app/EX-035-barbell-back-squat.png",
+      "originalSha256": "4207a4afd83c73e2978408c84545704c27b00ab6c604a6166f756f9e38a0b1d6",
+      "appSha256": "81f093f2c637c8f4ea86bf5e3a59b39f6812ea3581594ea930d6ad28023d55df",
+      "originalBytes": 1816276,
+      "appBytes": 1184160
+    },
+    {
+      "catalogNumber": "EX-036",
+      "exerciseId": "barbell-front-squat",
+      "nameRu": "Фронтальные приседания",
+      "filename": "EX-036-barbell-front-squat.png",
+      "sourceFilename": "36.png",
+      "originalFile": "assets/exercises/originals/EX-036-barbell-front-squat.png",
+      "appFile": "assets/exercises/app/EX-036-barbell-front-squat.png",
+      "originalSha256": "fa66e9e12df698fa9202b89c98917638d43707ea168d69ecdc63517c973634c6",
+      "appSha256": "3ba955bfa1e5bfcda78b19f226a20676b38a33d521809c42c4a8c2bf51aa928f",
+      "originalBytes": 1781557,
+      "appBytes": 1164102
+    },
+    {
+      "catalogNumber": "EX-037",
+      "exerciseId": "leg-press",
+      "nameRu": "Жим ногами",
+      "filename": "EX-037-leg-press.png",
+      "sourceFilename": "37.png",
+      "originalFile": "assets/exercises/originals/EX-037-leg-press.png",
+      "appFile": "assets/exercises/app/EX-037-leg-press.png",
+      "originalSha256": "b2ae83c18d7435af4eb724d700edab2155759fe8dc7dd58ce4e352d4b8f2a5fb",
+      "appSha256": "55a8cf973ba158f26d67479a92aaedd42af154ce9640106a33336fa862174754",
+      "originalBytes": 1932910,
+      "appBytes": 1232366
+    },
+    {
+      "catalogNumber": "EX-038",
+      "exerciseId": "leg-extension",
+      "nameRu": "Разгибание ног в тренажёре",
+      "filename": "EX-038-leg-extension.png",
+      "sourceFilename": "38.png",
+      "originalFile": "assets/exercises/originals/EX-038-leg-extension.png",
+      "appFile": "assets/exercises/app/EX-038-leg-extension.png",
+      "originalSha256": "5b4ea808b42713b4248b1b4984cde07029314a3ec2d5069c634cf84331d55b44",
+      "appSha256": "81e40ff576ba039d985399842d5143dde2cf8cd8b42ebe1c2ee560534ab8bda5",
+      "originalBytes": 1900703,
+      "appBytes": 1233491
+    },
+    {
+      "catalogNumber": "EX-039",
+      "exerciseId": "dumbbell-lunge",
+      "nameRu": "Выпады с гантелями",
+      "filename": "EX-039-dumbbell-lunge.png",
+      "sourceFilename": "39.png",
+      "originalFile": "assets/exercises/originals/EX-039-dumbbell-lunge.png",
+      "appFile": "assets/exercises/app/EX-039-dumbbell-lunge.png",
+      "originalSha256": "31f8be53555cb9b42b5bc31a8514d737cc4388f20ce14937a12be1a1e02f3a87",
+      "appSha256": "5e41d4567ce0fa7fbdc354d75ed59cb9ac56d2f7391e90b18e538ac9a8c9a6de",
+      "originalBytes": 1736235,
+      "appBytes": 1132118
+    },
+    {
+      "catalogNumber": "EX-040",
+      "exerciseId": "bulgarian-split-squat",
+      "nameRu": "Болгарские сплит-приседания",
+      "filename": "EX-040-bulgarian-split-squat.png",
+      "sourceFilename": "40.png",
+      "originalFile": "assets/exercises/originals/EX-040-bulgarian-split-squat.png",
+      "appFile": "assets/exercises/app/EX-040-bulgarian-split-squat.png",
+      "originalSha256": "97da381987432ba42b2993079b4a2ddc7e5f87ba9e5e2e64acfb3dc338a0e846",
+      "appSha256": "cc392dd0539e9aebb382c7a47f000e0f6317fb2dd59deb1057b93251a7fdab91",
+      "originalBytes": 1731375,
+      "appBytes": 1132681
+    }
+  ]
+}

@@ -14,14 +14,14 @@ Produce/review ten images → approve the complete batch → integrate only thos
 | 01 | EX-001–EX-010 | Approved visual master; integrated |
 | 02 | EX-011–EX-020 | Approved continuation; integrated |
 | 03 | EX-021–EX-030 | Approved continuation; integrated |
-| 04 | EX-031–EX-040 | Not started |
-| 05 | EX-041–EX-050 | Not started |
+| 04 | EX-031–EX-040 | Approved continuation; integrated |
+| 05 | EX-041–EX-050 | Approved sources available; not integrated |
 | 06 | EX-051–EX-060 | Not started |
 
 These are art-production batches, not exercise-domain behavior. Use permanent EX
 numbers and canonical IDs, never the alphabetically sorted UI list's positions.
 No exercise records, IDs, instructions or media keys changed in this integration.
-EX-031+ retain their existing unbound-key/fallback behavior.
+EX-041+ retain their existing unbound-key/fallback behavior.
 
 ## Batch 01 mapping and provenance
 
@@ -120,12 +120,46 @@ Runtime processing is unchanged: `sips --resampleWidth 1200`, 1536×1024 →
 1200×800 PNG, complete two-panel 3:2 canvas, no creative edits or cropping.
 Originals total 17,254,331 bytes; runtime assets total 11,392,796 bytes (about
 34% smaller). A single runtime file serves both hero and thumbnail with contain.
-Batch 01/02 archives, runtime images and manifests remain unchanged. Batch 04
-source PNGs and its local source review are preserved; EX-031+ remain fallbacks.
+Batch 01/02 archives, runtime images and manifests remain unchanged. At that
+integration, Batch 04 source PNGs and its local source review were preserved;
+EX-031+ retained fallbacks.
 
-`src/shared/assets/exercises.ts` retains all 60 reservations, and binds exactly thirty
-existing files across approved Batches 01–03 with literal static require calls. No dynamic paths or remote image
-hosting. Originals are never imported/bundled. After approval, future images follow
+## Batch 04 — approved continuation
+
+Batch 04 (EX-031–EX-040) follows the same Batch 01 visual master and processing.
+All ten approved root sources were visually checked against their existing catalog
+exercises and matched the SHA-256 values in the preserved local
+`.artifacts/exercise-art-batch-04/source-review.json`. They were copied byte-for-byte
+into `originals/`; the root `31.png`–`40.png` files and the identical extensionless
+`34` remain untouched. No generation, retouching, relabeling or phase rearrangement
+was performed. The original two-panel composition is preserved exactly.
+
+| Number | Existing stable ID | Russian name | Source → canonical archive/runtime filename |
+| --- | --- | --- | --- |
+| EX-031 | lying-triceps-extension | Французский жим | 31.png → EX-031-lying-triceps-extension.png |
+| EX-032 | overhead-triceps-extension | Разгибание гантели из-за головы | 32.png → EX-032-overhead-triceps-extension.png |
+| EX-033 | close-grip-bench-press | Узкий жим штанги лёжа | 33.png → EX-033-close-grip-bench-press.png |
+| EX-034 | overhead-cable-triceps-extension | Разгибание рук на блоке над головой | 34.png → EX-034-overhead-cable-triceps-extension.png |
+| EX-035 | barbell-back-squat | Приседания со штангой | 35.png → EX-035-barbell-back-squat.png |
+| EX-036 | barbell-front-squat | Фронтальные приседания | 36.png → EX-036-barbell-front-squat.png |
+| EX-037 | leg-press | Жим ногами | 37.png → EX-037-leg-press.png |
+| EX-038 | leg-extension | Разгибание ног в тренажёре | 38.png → EX-038-leg-extension.png |
+| EX-039 | dumbbell-lunge | Выпады с гантелями | 39.png → EX-039-dumbbell-lunge.png |
+| EX-040 | bulgarian-split-squat | Болгарские сплит-приседания | 40.png → EX-040-bulgarian-split-squat.png |
+
+[batch-04.json](batch-04.json) uses the unchanged Batch 03 manifest schema and records
+actual source/archive and runtime hashes, byte sizes, paths and batch dimensions.
+The archive totals 18,160,815 bytes at 1536×1024; runtime PNGs total 11,745,018 bytes
+at 1200×800 (about 35% smaller), using `sips --resampleWidth 1200`. The complete 3:2
+canvas serves both contain-scaled thumbnail and hero. Batches 01–03 assets and
+manifests are unchanged. EX-030 keeps its Batch 03 binding; EX-031/EX-040 use Batch 04;
+EX-041–EX-060 remain fallbacks. Existing catalog records, IDs and media keys are
+unchanged. Batch 05 root PNGs are preserved and are not bundled or bound.
+
+`src/shared/assets/exercises.ts` retains all 60 reservations, and binds exactly forty
+existing files across approved Batches 01–04 with literal static require calls.
+No dynamic paths or remote image hosting. Originals are never imported/bundled.
+After approval, future images follow
 this same registry convention, with EX-061+ reserved for later catalog additions.
 Public numbers and canonical IDs are permanent; retired numbers are never reused.
 
@@ -174,14 +208,14 @@ source, never an unrecorded edit of the archive.
 
 ## Validation and workspace
 
-`npm run test:exercises` verifies the catalog/media contract, exactly thirty real static
-imports, source/runtime hashes, dimensions, canonical mapping and EX-031+ fallback.
+`npm run test:exercises` verifies the catalog/media contract, exactly forty real static
+imports, source/runtime hashes, dimensions, canonical mapping and EX-041+ fallback.
 Node tests use a narrow PNG-import stub because numeric image handles are supplied
 by Metro; Expo export and native simulator checks validate actual bundling/decoding.
 No lint command/configuration is installed; do not add one for this batch.
 
 Integration captures belong only in
-`.artifacts/screenshots/exercise-art-batch-03/` for Batch 03; temporary checks/logs
-belong in `.artifacts/exercise-art-batch-03/`. Previous captures remain in their
+`.artifacts/screenshots/exercise-art-batch-04/` for Batch 04; temporary checks/logs
+belong in `.artifacts/exercise-art-batch-04/`. Previous captures remain in their
 existing batch directories. Both remain gitignored. Do not create Desktop task
-folders. Batch 04 is not integrated by this work.
+folders. Batch 05 sources remain untouched and unintegrated.

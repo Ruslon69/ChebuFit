@@ -1,4 +1,4 @@
-// Approved Batches 01–03 (EX-001–EX-030) are bound below. EX-031+ remain reservations.
+// Approved Batches 01–04 (EX-001–EX-040) are bound below. EX-041+ remain reservations.
 // Metro requires literal local paths; there are no remote image sources.
 // One local handle serves hero and thumbnail. No URI/remote image sources.
 export const exerciseArtworkReservations = {
@@ -96,4 +96,14 @@ export const exerciseImageAssets: Readonly<Record<string, number | undefined>> =
   'EX-028-preacher-curl': require('../../../assets/exercises/app/EX-028-preacher-curl.png'),
   'EX-029-cable-biceps-curl': require('../../../assets/exercises/app/EX-029-cable-biceps-curl.png'),
   'EX-030-triceps-pushdown': require('../../../assets/exercises/app/EX-030-triceps-pushdown.png'),
+  'EX-031-lying-triceps-extension': require('../../../assets/exercises/app/EX-031-lying-triceps-extension.png'),
+  'EX-032-overhead-triceps-extension': require('../../../assets/exercises/app/EX-032-overhead-triceps-extension.png'),
+  'EX-033-close-grip-bench-press': require('../../../assets/exercises/app/EX-033-close-grip-bench-press.png'),
+  'EX-034-overhead-cable-triceps-extension': require('../../../assets/exercises/app/EX-034-overhead-cable-triceps-extension.png'),
+  'EX-035-barbell-back-squat': require('../../../assets/exercises/app/EX-035-barbell-back-squat.png'),
+  'EX-036-barbell-front-squat': require('../../../assets/exercises/app/EX-036-barbell-front-squat.png'),
+  'EX-037-leg-press': require('../../../assets/exercises/app/EX-037-leg-press.png'),
+  'EX-038-leg-extension': require('../../../assets/exercises/app/EX-038-leg-extension.png'),
+  'EX-039-dumbbell-lunge': require('../../../assets/exercises/app/EX-039-dumbbell-lunge.png'),
+  'EX-040-bulgarian-split-squat': require('../../../assets/exercises/app/EX-040-bulgarian-split-squat.png'),
 });
