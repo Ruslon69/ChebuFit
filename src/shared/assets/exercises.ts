@@ -1,4 +1,4 @@
-// Batch 01 (EX-001–EX-010) is approved and bound below. EX-011+ remain reservations.
+// Approved Batches 01–02 (EX-001–EX-020) are bound below. EX-021+ remain reservations.
 // Metro requires literal local paths; there are no remote image sources.
 // One local handle serves hero and thumbnail. No URI/remote image sources.
 export const exerciseArtworkReservations = {
@@ -76,4 +76,14 @@ export const exerciseImageAssets: Readonly<Record<string, number | undefined>> =
   'EX-008-chest-dip': require('../../../assets/exercises/app/EX-008-chest-dip.png'),
   'EX-009-pull-up': require('../../../assets/exercises/app/EX-009-pull-up.png'),
   'EX-010-lat-pulldown': require('../../../assets/exercises/app/EX-010-lat-pulldown.png'),
+  'EX-011-barbell-row': require('../../../assets/exercises/app/EX-011-barbell-row.png'),
+  'EX-012-dumbbell-row': require('../../../assets/exercises/app/EX-012-dumbbell-row.png'),
+  'EX-013-seated-cable-row': require('../../../assets/exercises/app/EX-013-seated-cable-row.png'),
+  'EX-014-t-bar-row': require('../../../assets/exercises/app/EX-014-t-bar-row.png'),
+  'EX-015-straight-arm-pulldown': require('../../../assets/exercises/app/EX-015-straight-arm-pulldown.png'),
+  'EX-016-back-extension': require('../../../assets/exercises/app/EX-016-back-extension.png'),
+  'EX-017-barbell-overhead-press': require('../../../assets/exercises/app/EX-017-barbell-overhead-press.png'),
+  'EX-018-dumbbell-shoulder-press': require('../../../assets/exercises/app/EX-018-dumbbell-shoulder-press.png'),
+  'EX-019-arnold-press': require('../../../assets/exercises/app/EX-019-arnold-press.png'),
+  'EX-020-dumbbell-lateral-raise': require('../../../assets/exercises/app/EX-020-dumbbell-lateral-raise.png'),
 });

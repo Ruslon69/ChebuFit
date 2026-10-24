@@ -12,7 +12,7 @@ Produce/review ten images → approve the complete batch → integrate only thos
 | Batch | Permanent catalog numbers | State |
 | --- | --- | --- |
 | 01 | EX-001–EX-010 | Approved visual master; integrated |
-| 02 | EX-011–EX-020 | Not started |
+| 02 | EX-011–EX-020 | Approved continuation; integrated |
 | 03 | EX-021–EX-030 | Not started |
 | 04 | EX-031–EX-040 | Not started |
 | 05 | EX-041–EX-050 | Not started |
@@ -21,7 +21,7 @@ Produce/review ten images → approve the complete batch → integrate only thos
 These are art-production batches, not exercise-domain behavior. Use permanent EX
 numbers and canonical IDs, never the alphabetically sorted UI list's positions.
 No exercise records, IDs, instructions or media keys changed in this integration.
-EX-011+ retain their existing unbound-key/fallback behavior.
+EX-021+ retain their existing unbound-key/fallback behavior.
 
 ## Batch 01 mapping and provenance
 
@@ -55,8 +55,47 @@ only images imported by Expo: 1200×800 PNGs, prepared with macOS
 One runtime image serves catalog and detail; no duplicate thumbnails/phase files.
 The 800px runtime height exceeds the existing 200pt hero at 3× display density.
 
-`src/shared/assets/exercises.ts` retains all 60 reservations, but binds exactly ten
-existing files with literal static require calls. No dynamic paths or remote image
+## Batch 02 — approved continuation
+
+Batch 01 remains the canonical visual master. Batch 02 uses the same pipeline,
+registry, contain-scaled thumbnail/hero and unchanged two-panel composition. Its
+user-supplied `11.png`–`20.png` were moved unchanged into `originals/`; hashes and
+runtime metadata are recorded in [batch-02.json](batch-02.json). Batch 01 originals,
+runtime files and manifest are unchanged.
+
+| Number | Existing stable ID | Russian name | Runtime filename |
+| --- | --- | --- | --- |
+| EX-011 | barbell-row | Тяга штанги в наклоне | EX-011-barbell-row.png |
+| EX-012 | dumbbell-row | Тяга гантели одной рукой | EX-012-dumbbell-row.png |
+| EX-013 | seated-cable-row | Горизонтальная тяга блока | EX-013-seated-cable-row.png |
+| EX-014 | t-bar-row | Тяга Т-грифа | EX-014-t-bar-row.png |
+| EX-015 | straight-arm-pulldown | Пуловер на верхнем блоке | EX-015-straight-arm-pulldown.png |
+| EX-016 | back-extension | Гиперэкстензия | EX-016-back-extension.png |
+| EX-017 | barbell-overhead-press | Жим штанги над головой | EX-017-barbell-overhead-press.png |
+| EX-018 | dumbbell-shoulder-press | Жим гантелей сидя | EX-018-dumbbell-shoulder-press.png |
+| EX-019 | arnold-press | Жим Арнольда | EX-019-arnold-press.png |
+| EX-020 | dumbbell-lateral-raise | Подъём гантелей в стороны | EX-020-dumbbell-lateral-raise.png |
+
+Requested versus existing identifiers: `barbell-bent-over-row` → `barbell-row`
+(EX-011), `one-arm-dumbbell-row` → `dumbbell-row` (EX-012), `hyperextension` →
+`back-extension` (EX-016), `seated-dumbbell-shoulder-press` → `dumbbell-shoulder-press`
+(EX-018). Existing catalog names/IDs/media keys are preserved; no aliases, duplicates
+or exercise record changes were introduced. EX-014 keeps its existing Cyrillic
+«Т» spelling in «Тяга Т-грифа».
+
+The ten Batch 02 originals total 18,618,193 bytes; runtime PNGs total 12,258,146 bytes
+(about 34% smaller). Original/runtime dimensions and processing match Batch 01:
+1536×1024 → 1200×800 PNG via `sips --resampleWidth 1200`. No creative editing,
+resampling to a different ratio, phase crop or relabeling. One file serves both UI
+contexts, and the source archive is not bundled.
+
+Content note: approved EX-017 and EX-020 images show a seated variation, while their
+existing text instructions describe standing. Both supplied artwork and catalog
+text remain unchanged under this integration's scope. Product/content review can
+resolve that discrepancy separately; this does not create a new catalog variant.
+
+`src/shared/assets/exercises.ts` retains all 60 reservations, and binds exactly twenty
+existing files across approved Batches 01–02 with literal static require calls. No dynamic paths or remote image
 hosting. Originals are never imported/bundled. After approval, future images follow
 this same registry convention, with EX-061+ reserved for later catalog additions.
 Public numbers and canonical IDs are permanent; retired numbers are never reused.
@@ -106,13 +145,14 @@ source, never an unrecorded edit of the archive.
 
 ## Validation and workspace
 
-`npm run test:exercises` verifies the catalog/media contract, exactly ten real static
-imports, source/runtime hashes, dimensions, canonical mapping and EX-011+ fallback.
+`npm run test:exercises` verifies the catalog/media contract, exactly twenty real static
+imports, source/runtime hashes, dimensions, canonical mapping and EX-021+ fallback.
 Node tests use a narrow PNG-import stub because numeric image handles are supplied
 by Metro; Expo export and native simulator checks validate actual bundling/decoding.
 No lint command/configuration is installed; do not add one for this batch.
 
 Integration captures belong only in
-`.artifacts/screenshots/exercise-art-batch-01/`; temporary checks/logs belong in
-`.artifacts/exercise-art-batch-01/`. Both remain gitignored. Do not create Desktop
-task folders. Batch 02 is not started by this work.
+`.artifacts/screenshots/exercise-art-batch-02/` for Batch 02; temporary checks/logs
+belong in `.artifacts/exercise-art-batch-02/`. Batch 01 captures remain in their
+existing batch-01 directories. Both remain gitignored. Do not create Desktop
+task folders. Batch 03 is not started by this work.

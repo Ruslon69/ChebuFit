@@ -1,0 +1,146 @@
+{
+  "batch": "02",
+  "status": "approved-continuation",
+  "exercises": "EX-011–EX-020",
+  "originalDimensions": [
+    1536,
+    1024
+  ],
+  "appDimensions": [
+    1200,
+    800
+  ],
+  "processing": "macOS sips --resampleWidth 1200; same 3:2 canvas, no cropping/recoloring/generation; originals unchanged",
+  "entries": [
+    {
+      "catalogNumber": "EX-011",
+      "exerciseId": "barbell-row",
+      "nameRu": "Тяга штанги в наклоне",
+      "filename": "EX-011-barbell-row.png",
+      "sourceFilename": "11.png",
+      "originalFile": "assets/exercises/originals/EX-011-barbell-row.png",
+      "appFile": "assets/exercises/app/EX-011-barbell-row.png",
+      "originalSha256": "761abc972e9d3a521d005c9528eaadc5678deaa9d3c216691d2a96eb67422ce9",
+      "appSha256": "fd10e3d6aade6fffee329cf288b4291c45b91dc80a4badc286136a76b2038afd",
+      "originalBytes": 1939324,
+      "appBytes": 1263410
+    },
+    {
+      "catalogNumber": "EX-012",
+      "exerciseId": "dumbbell-row",
+      "nameRu": "Тяга гантели одной рукой",
+      "filename": "EX-012-dumbbell-row.png",
+      "sourceFilename": "12.png",
+      "originalFile": "assets/exercises/originals/EX-012-dumbbell-row.png",
+      "appFile": "assets/exercises/app/EX-012-dumbbell-row.png",
+      "originalSha256": "0d9f253a5248b86d747e0415c7607ee6f3854f2472e33cfbff3685bb811eeb40",
+      "appSha256": "7bc6952f25976ae989e6a4ea20d24be93e67f230ccf5dd1d01bc94ddda0cd5c8",
+      "originalBytes": 1854969,
+      "appBytes": 1212788
+    },
+    {
+      "catalogNumber": "EX-013",
+      "exerciseId": "seated-cable-row",
+      "nameRu": "Горизонтальная тяга блока",
+      "filename": "EX-013-seated-cable-row.png",
+      "sourceFilename": "13.png",
+      "originalFile": "assets/exercises/originals/EX-013-seated-cable-row.png",
+      "appFile": "assets/exercises/app/EX-013-seated-cable-row.png",
+      "originalSha256": "3dd60087f667b1305f461881a91953df786d3aca2db41e55549a93580e14820c",
+      "appSha256": "b85a7ec50fe4e090a801e1454db13332c67b321f0130eec01b5fe8c3eb2f8474",
+      "originalBytes": 1963925,
+      "appBytes": 1278582
+    },
+    {
+      "catalogNumber": "EX-014",
+      "exerciseId": "t-bar-row",
+      "nameRu": "Тяга Т-грифа",
+      "filename": "EX-014-t-bar-row.png",
+      "sourceFilename": "14.png",
+      "originalFile": "assets/exercises/originals/EX-014-t-bar-row.png",
+      "appFile": "assets/exercises/app/EX-014-t-bar-row.png",
+      "originalSha256": "b2fa6a45831f98cc54aa536f404b953470081ad6b22a5293a4ef556459501f09",
+      "appSha256": "97743b951d4d644161f5cf88a473fed0b0219f4d2f16df311503e8243a2f37f0",
+      "originalBytes": 1912310,
+      "appBytes": 1263656
+    },
+    {
+      "catalogNumber": "EX-015",
+      "exerciseId": "straight-arm-pulldown",
+      "nameRu": "Пуловер на верхнем блоке",
+      "filename": "EX-015-straight-arm-pulldown.png",
+      "sourceFilename": "15.png",
+      "originalFile": "assets/exercises/originals/EX-015-straight-arm-pulldown.png",
+      "appFile": "assets/exercises/app/EX-015-straight-arm-pulldown.png",
+      "originalSha256": "8e44551e5b42f1e63c2d4054753ca2eb584bcc8d0e2ffaf8c0adaf4282bb4983",
+      "appSha256": "c7abad2b1d7691439916c67cc9c970ceb80528440b399fdc95f426e3723e5248",
+      "originalBytes": 1822947,
+      "appBytes": 1216382
+    },
+    {
+      "catalogNumber": "EX-016",
+      "exerciseId": "back-extension",
+      "nameRu": "Гиперэкстензия",
+      "filename": "EX-016-back-extension.png",
+      "sourceFilename": "16.png",
+      "originalFile": "assets/exercises/originals/EX-016-back-extension.png",
+      "appFile": "assets/exercises/app/EX-016-back-extension.png",
+      "originalSha256": "a90a1caf6def6dba6a5aa585e531790bc9d5c4448946e2fb35f6b5938cbded4f",
+      "appSha256": "040ff74e27c071ca11bd342ec918fc8ce7ef8c5bdb8b55212a5fca9b84705031",
+      "originalBytes": 1769992,
+      "appBytes": 1157832
+    },
+    {
+      "catalogNumber": "EX-017",
+      "exerciseId": "barbell-overhead-press",
+      "nameRu": "Жим штанги над головой",
+      "filename": "EX-017-barbell-overhead-press.png",
+      "sourceFilename": "17.png",
+      "originalFile": "assets/exercises/originals/EX-017-barbell-overhead-press.png",
+      "appFile": "assets/exercises/app/EX-017-barbell-overhead-press.png",
+      "originalSha256": "2a491769002ff193558d37c6d8218f79d6aa37537cfad2e759ab15fa4a14443f",
+      "appSha256": "000551aa6870157d02055fdf09d4d081d3c4f53d0895d2953c83e9932b8be64c",
+      "originalBytes": 1885730,
+      "appBytes": 1251701
+    },
+    {
+      "catalogNumber": "EX-018",
+      "exerciseId": "dumbbell-shoulder-press",
+      "nameRu": "Жим гантелей сидя",
+      "filename": "EX-018-dumbbell-shoulder-press.png",
+      "sourceFilename": "18.png",
+      "originalFile": "assets/exercises/originals/EX-018-dumbbell-shoulder-press.png",
+      "appFile": "assets/exercises/app/EX-018-dumbbell-shoulder-press.png",
+      "originalSha256": "28594cf32bacf49bee97a47e6857fec7f17788163ccbecfd25db7759bcfa83c3",
+      "appSha256": "1e6fb508a70fd97846b55d6d7d0fa9208bee0c4954dc41c882dea9344bd96e20",
+      "originalBytes": 1874962,
+      "appBytes": 1233300
+    },
+    {
+      "catalogNumber": "EX-019",
+      "exerciseId": "arnold-press",
+      "nameRu": "Жим Арнольда",
+      "filename": "EX-019-arnold-press.png",
+      "sourceFilename": "19.png",
+      "originalFile": "assets/exercises/originals/EX-019-arnold-press.png",
+      "appFile": "assets/exercises/app/EX-019-arnold-press.png",
+      "originalSha256": "c6845c0839672a64ef3c601d3eb11984b0d190f1e658b1707ba4fb696d3cf11e",
+      "appSha256": "c286070eaf45cb377a0cfb0808104c45da8ec00012d731a21af962eac1d91006",
+      "originalBytes": 1802549,
+      "appBytes": 1197084
+    },
+    {
+      "catalogNumber": "EX-020",
+      "exerciseId": "dumbbell-lateral-raise",
+      "nameRu": "Подъём гантелей в стороны",
+      "filename": "EX-020-dumbbell-lateral-raise.png",
+      "sourceFilename": "20.png",
+      "originalFile": "assets/exercises/originals/EX-020-dumbbell-lateral-raise.png",
+      "appFile": "assets/exercises/app/EX-020-dumbbell-lateral-raise.png",
+      "originalSha256": "c3d84739d3c18c926b563e8dfd145c89002af08f52584dcd86545eda7df61ab7",
+      "appSha256": "fbb562863f82d72c871bc75ee4519555ca0884cc76023b72bee4f7e447be61e2",
+      "originalBytes": 1791485,
+      "appBytes": 1183411
+    }
+  ]
+}
