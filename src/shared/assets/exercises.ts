@@ -1,4 +1,4 @@
-// Approved Batches 01–04 (EX-001–EX-040) are bound below. EX-041+ remain reservations.
+// Approved Batches 01–05 (EX-001–EX-050) are bound below. EX-051+ remain reservations.
 // Metro requires literal local paths; there are no remote image sources.
 // One local handle serves hero and thumbnail. No URI/remote image sources.
 export const exerciseArtworkReservations = {
@@ -106,4 +106,14 @@ export const exerciseImageAssets: Readonly<Record<string, number | undefined>> =
   'EX-038-leg-extension': require('../../../assets/exercises/app/EX-038-leg-extension.png'),
   'EX-039-dumbbell-lunge': require('../../../assets/exercises/app/EX-039-dumbbell-lunge.png'),
   'EX-040-bulgarian-split-squat': require('../../../assets/exercises/app/EX-040-bulgarian-split-squat.png'),
+  'EX-041-goblet-squat': require('../../../assets/exercises/app/EX-041-goblet-squat.png'),
+  'EX-042-romanian-deadlift': require('../../../assets/exercises/app/EX-042-romanian-deadlift.png'),
+  'EX-043-leg-curl': require('../../../assets/exercises/app/EX-043-leg-curl.png'),
+  'EX-044-seated-leg-curl': require('../../../assets/exercises/app/EX-044-seated-leg-curl.png'),
+  'EX-045-conventional-deadlift': require('../../../assets/exercises/app/EX-045-conventional-deadlift.png'),
+  'EX-046-barbell-hip-thrust': require('../../../assets/exercises/app/EX-046-barbell-hip-thrust.png'),
+  'EX-047-glute-bridge': require('../../../assets/exercises/app/EX-047-glute-bridge.png'),
+  'EX-048-cable-glute-kickback': require('../../../assets/exercises/app/EX-048-cable-glute-kickback.png'),
+  'EX-049-hip-abduction-machine': require('../../../assets/exercises/app/EX-049-hip-abduction-machine.png'),
+  'EX-050-standing-calf-raise': require('../../../assets/exercises/app/EX-050-standing-calf-raise.png'),
 });

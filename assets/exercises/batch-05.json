@@ -1,0 +1,146 @@
+{
+  "batch": "05",
+  "status": "approved-continuation",
+  "exercises": "EX-041–EX-050",
+  "originalDimensions": [
+    1536,
+    1024
+  ],
+  "appDimensions": [
+    1200,
+    800
+  ],
+  "processing": "macOS sips --resampleWidth 1200; same 3:2 canvas, no cropping/recoloring/generation; originals unchanged",
+  "entries": [
+    {
+      "catalogNumber": "EX-041",
+      "exerciseId": "goblet-squat",
+      "nameRu": "Goblet-приседания",
+      "filename": "EX-041-goblet-squat.png",
+      "sourceFilename": "41.png",
+      "originalFile": "assets/exercises/originals/EX-041-goblet-squat.png",
+      "appFile": "assets/exercises/app/EX-041-goblet-squat.png",
+      "originalSha256": "b8aa3c702b4bdb3e46e6f6174966cf4a02492f9a844f825781b5787aef0397bd",
+      "appSha256": "e0089a52e0863a8af028ae7238d1da0e3240ce512e815dc7b7a1bc8c22df32ad",
+      "originalBytes": 1681900,
+      "appBytes": 1112738
+    },
+    {
+      "catalogNumber": "EX-042",
+      "exerciseId": "romanian-deadlift",
+      "nameRu": "Румынская тяга",
+      "filename": "EX-042-romanian-deadlift.png",
+      "sourceFilename": "42.png",
+      "originalFile": "assets/exercises/originals/EX-042-romanian-deadlift.png",
+      "appFile": "assets/exercises/app/EX-042-romanian-deadlift.png",
+      "originalSha256": "6470a75dfbba1a131e23c8a56b7f9f5ee2f196da624d51ef3de33bb67b09e439",
+      "appSha256": "9d5903d485cfe14d9098e7a2f874d6b605a73a848a00dae70c7285a572098338",
+      "originalBytes": 1687027,
+      "appBytes": 1129315
+    },
+    {
+      "catalogNumber": "EX-043",
+      "exerciseId": "leg-curl",
+      "nameRu": "Сгибание ног лёжа",
+      "filename": "EX-043-leg-curl.png",
+      "sourceFilename": "43.png",
+      "originalFile": "assets/exercises/originals/EX-043-leg-curl.png",
+      "appFile": "assets/exercises/app/EX-043-leg-curl.png",
+      "originalSha256": "3e9b22e41f68a448ef59a8301cb191541eb06a0df15e45d932154661ee30d5e2",
+      "appSha256": "535de054388f3bb38a68992e775548bdf4541a4387719cad0ef66f402f93a04d",
+      "originalBytes": 1598608,
+      "appBytes": 1054877
+    },
+    {
+      "catalogNumber": "EX-044",
+      "exerciseId": "seated-leg-curl",
+      "nameRu": "Сгибание ног сидя",
+      "filename": "EX-044-seated-leg-curl.png",
+      "sourceFilename": "44.png",
+      "originalFile": "assets/exercises/originals/EX-044-seated-leg-curl.png",
+      "appFile": "assets/exercises/app/EX-044-seated-leg-curl.png",
+      "originalSha256": "eedd94ccced6dbbf5eae84baf79ec01649c2b08a981419aff4888df62db62e5d",
+      "appSha256": "0d8df3a27e84f7354c9a907001fb82eb4715f4616b07008ed2fb3de03ddfc322",
+      "originalBytes": 1689455,
+      "appBytes": 1132360
+    },
+    {
+      "catalogNumber": "EX-045",
+      "exerciseId": "conventional-deadlift",
+      "nameRu": "Становая тяга",
+      "filename": "EX-045-conventional-deadlift.png",
+      "sourceFilename": "45.png",
+      "originalFile": "assets/exercises/originals/EX-045-conventional-deadlift.png",
+      "appFile": "assets/exercises/app/EX-045-conventional-deadlift.png",
+      "originalSha256": "65043da9420d0477422fae322c87caeddb860d4eb3f1bfcf1be10513b57a1e94",
+      "appSha256": "554cfcfb4d4a3b2ed12c9649fc454008d88ebc375d9753e1ac5c4ed857f152d8",
+      "originalBytes": 1649499,
+      "appBytes": 1085583
+    },
+    {
+      "catalogNumber": "EX-046",
+      "exerciseId": "barbell-hip-thrust",
+      "nameRu": "Hip Thrust со штангой",
+      "filename": "EX-046-barbell-hip-thrust.png",
+      "sourceFilename": "46.png",
+      "originalFile": "assets/exercises/originals/EX-046-barbell-hip-thrust.png",
+      "appFile": "assets/exercises/app/EX-046-barbell-hip-thrust.png",
+      "originalSha256": "1579d32d5d8a5a534e996552576fa679dbbbd23232cb1203aab9de0272c4b43d",
+      "appSha256": "5b5a7fef81320cd113f9d145e3735743c4c23031833cb028097bd778ad9339cd",
+      "originalBytes": 1653147,
+      "appBytes": 1065999
+    },
+    {
+      "catalogNumber": "EX-047",
+      "exerciseId": "glute-bridge",
+      "nameRu": "Ягодичный мост",
+      "filename": "EX-047-glute-bridge.png",
+      "sourceFilename": "47.png",
+      "originalFile": "assets/exercises/originals/EX-047-glute-bridge.png",
+      "appFile": "assets/exercises/app/EX-047-glute-bridge.png",
+      "originalSha256": "dbc1886f71d37ae245d7d7ee9b91e56749c5e735e918f993ff5150e2f060b259",
+      "appSha256": "7f8aaa9cef64aebebfb484a6be732f424fa8c8b0f3ad95ecb63021f3f47aee1a",
+      "originalBytes": 1624590,
+      "appBytes": 1022027
+    },
+    {
+      "catalogNumber": "EX-048",
+      "exerciseId": "cable-glute-kickback",
+      "nameRu": "Отведение ноги назад в кроссовере",
+      "filename": "EX-048-cable-glute-kickback.png",
+      "sourceFilename": "48.png",
+      "originalFile": "assets/exercises/originals/EX-048-cable-glute-kickback.png",
+      "appFile": "assets/exercises/app/EX-048-cable-glute-kickback.png",
+      "originalSha256": "48956e5603d741755b4c1ca2d2df7ac718572a6825d9c374f641a93e4bfeacf9",
+      "appSha256": "03a70253afdecc7c344c546c79c971490993b1b6f15178a909375b524989a933",
+      "originalBytes": 1586048,
+      "appBytes": 1042981
+    },
+    {
+      "catalogNumber": "EX-049",
+      "exerciseId": "hip-abduction-machine",
+      "nameRu": "Отведение ног в тренажёре",
+      "filename": "EX-049-hip-abduction-machine.png",
+      "sourceFilename": "49.png",
+      "originalFile": "assets/exercises/originals/EX-049-hip-abduction-machine.png",
+      "appFile": "assets/exercises/app/EX-049-hip-abduction-machine.png",
+      "originalSha256": "1665c2cca0f1f23fc6b592d95d0ffd14c26994266b51d0bdb8033e04ed6673d3",
+      "appSha256": "a0df56ca40d043f758eb606bc84205e9c3a4e53e45cc083c8c627829db7f78ca",
+      "originalBytes": 1759706,
+      "appBytes": 1174656
+    },
+    {
+      "catalogNumber": "EX-050",
+      "exerciseId": "standing-calf-raise",
+      "nameRu": "Подъём на носки стоя",
+      "filename": "EX-050-standing-calf-raise.png",
+      "sourceFilename": "50.png",
+      "originalFile": "assets/exercises/originals/EX-050-standing-calf-raise.png",
+      "appFile": "assets/exercises/app/EX-050-standing-calf-raise.png",
+      "originalSha256": "6654df5b419fc60cd3e8e586cdf047d15558736b4afa1ea3a8fcd556fb26f2da",
+      "appSha256": "ab7168cc6bbfa31323a743e89e75d260b1e0ea4d9ae2324dc4b4276f1972a7bf",
+      "originalBytes": 1723925,
+      "appBytes": 1143580
+    }
+  ]
+}

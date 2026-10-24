@@ -124,13 +124,14 @@ const batch = require('../assets/exercises/batch-01.json');
 const batch02 = require('../assets/exercises/batch-02.json');
 const batch03 = require('../assets/exercises/batch-03.json');
 const batch04 = require('../assets/exercises/batch-04.json');
+const batch05 = require('../assets/exercises/batch-05.json');
 const { formatExerciseCount } = require(path.join(root,'features/workouts/model/messages.js'));
 test('all 60 Chebu illustration reservations use permanent numbers and canonical IDs; absent files are never required',()=>{
   assert.equal(Object.keys(assets.exerciseArtworkReservations).length,60);
   for(const e of catalog.getAll()){
     const key=`${e.catalogNumber}-${e.id}`;assert.equal(e.media.illustrationAssetKey,key);
     assert.equal(assets.exerciseArtworkReservations[key],`assets/exercises/app/${key}.png`);
-    for(const context of ['detail','thumbnail','start','end']){const artwork=media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets);assert.equal(artwork.kind,Number(e.catalogNumber.slice(3))<=40&&['detail','thumbnail'].includes(context)?'image':'fallback');}
+    for(const context of ['detail','thumbnail','start','end']){const artwork=media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets);assert.equal(artwork.kind,Number(e.catalogNumber.slice(3))<=50&&['detail','thumbnail'].includes(context)?'image':'fallback');}
   }
 });
 test('one registered local illustration serves thumbnail and detail without duplicate assets',()=>{
@@ -161,7 +162,7 @@ test('media stays detached/immutable and never changes routing, names or instruc
 test('artwork contract has bounded font-independent geometry and needs zero network calls',()=>{
   assert.equal(media.exerciseArtworkLayout.thumbnailSize,44);assert.ok(media.exerciseArtworkLayout.heroMaxHeight<=200);assert.ok(media.exerciseArtworkLayout.heroAspectRatio>1);
   const original=global.fetch;global.fetch=()=>{throw Error('Artwork must be local')};
-  try{for(const e of catalog.getAll())assert.equal(media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets).kind,Number(e.catalogNumber.slice(3))<=40?'image':'fallback');}finally{global.fetch=original;}
+  try{for(const e of catalog.getAll())assert.equal(media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets).kind,Number(e.catalogNumber.slice(3))<=50?'image':'fallback');}finally{global.fetch=original;}
 });
 test('quiet default count uses natural Russian plural forms; filtered count stays explicit',()=>{
   for(const [n,label] of [[0,'упражнений'],[1,'упражнение'],[2,'упражнения'],[5,'упражнений'],[11,'упражнений'],[12,'упражнений'],[14,'упражнений'],[21,'упражнение'],[22,'упражнения'],[36,'упражнений'],[111,'упражнений']])assert.equal(formatExerciseCount(n,'ru',false),`${n} ${label}`);
@@ -246,16 +247,16 @@ test('presentation exposes permanent number and localized group; all group/taxon
   assert.equal(formatExerciseCount(60,'ru',false),'60 упражнений');assert.equal(formatExerciseCount(8,'ru',true),'Найдено: 8');
 });
 
-test('approved Batch 01 still binds EX-001–010 and shares hero/thumbnail; EX-041+ retains fallback',()=>{
+test('approved Batch 01 still binds EX-001–010 and shares hero/thumbnail; EX-051+ retains fallback',()=>{
   const firstTen=[...catalog.getAll()].sort((a,b)=>a.catalogNumber.localeCompare(b.catalogNumber)).slice(0,10);
-  assert.equal(batch.entries.length,10);assert.equal(staticAssetPaths.length,40);
+  assert.equal(batch.entries.length,10);assert.equal(staticAssetPaths.length,50);
   assert.deepEqual(Object.keys(assets.exerciseImageAssets).filter(key=>Number(key.slice(3,6))<=10).sort(),firstTen.map(e=>e.media.illustrationAssetKey).sort());
   for(const e of firstTen){const entry=batch.entries.find(row=>row.catalogNumber===e.catalogNumber);assert.ok(entry);assert.equal(entry.exerciseId,e.id);assert.equal(assets.exerciseArtworkReservations[e.media.illustrationAssetKey],entry.appFile);assert.equal(staticAssetPaths[media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets).source-1],path.resolve(__dirname,'..',entry.appFile));assert.deepEqual(media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets),media.resolveExerciseArtwork(e.media,'thumbnail',assets.exerciseImageAssets));}
-  for(const e of catalog.getAll().filter(e=>Number(e.catalogNumber.slice(3))>40))for(const context of ['thumbnail','detail','start','end'])assert.deepEqual(media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets),{kind:'fallback'});
+  for(const e of catalog.getAll().filter(e=>Number(e.catalogNumber.slice(3))>50))for(const context of ['thumbnail','detail','start','end'])assert.deepEqual(media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets),{kind:'fallback'});
 });
 test('approved originals retain recorded hashes; smaller runtime PNGs keep the full 3:2 canvas',()=>{
   const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-  for(const approvedBatch of [batch,batch02,batch03,batch04])for(const entry of approvedBatch.entries){
+  for(const approvedBatch of [batch,batch02,batch03,batch04,batch05])for(const entry of approvedBatch.entries){
     const original=fs.readFileSync(path.resolve(__dirname,'..',entry.originalFile)),app=fs.readFileSync(path.resolve(__dirname,'..',entry.appFile));
     assert.equal(sha(original),entry.originalSha256);assert.equal(sha(app),entry.appSha256);
     assert.deepEqual([original.readUInt32BE(16),original.readUInt32BE(20)],approvedBatch.originalDimensions);
@@ -268,13 +269,13 @@ test('approved originals retain recorded hashes; smaller runtime PNGs keep the f
 test('Batch 02 binds exactly the next ten canonical IDs, with complete RU/filename/hash metadata',()=>{
   const nextTen=[...catalog.getAll()].sort((a,b)=>a.catalogNumber.localeCompare(b.catalogNumber)).slice(10,20);
   assert.equal(batch02.batch,'02');assert.equal(batch02.entries.length,10);
-  assert.deepEqual(Object.keys(assets.exerciseImageAssets).sort(),[...batch.entries,...batch02.entries,...batch03.entries,...batch04.entries].map(e=>`${e.catalogNumber}-${e.exerciseId}`).sort());
+  assert.deepEqual(Object.keys(assets.exerciseImageAssets).sort(),[...batch.entries,...batch02.entries,...batch03.entries,...batch04.entries,...batch05.entries].map(e=>`${e.catalogNumber}-${e.exerciseId}`).sort());
   for(const e of nextTen){
     const entry=batch02.entries.find(row=>row.catalogNumber===e.catalogNumber);assert.ok(entry);assert.equal(entry.exerciseId,e.id);assert.equal(entry.nameRu,e.content.ru.name);assert.equal(entry.filename,`${e.catalogNumber}-${e.id}.png`);
     assert.equal(entry.appFile,assets.exerciseArtworkReservations[e.media.illustrationAssetKey]);
     const detail=media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets);assert.equal(detail.kind,'image');assert.equal(staticAssetPaths[detail.source-1],path.resolve(__dirname,'..',entry.appFile));assert.deepEqual(detail,media.resolveExerciseArtwork(e.media,'thumbnail',assets.exerciseImageAssets));
   }
-  assert.deepEqual(media.resolveExerciseArtwork(catalog.getById('goblet-squat').media,'detail',assets.exerciseImageAssets),{kind:'fallback'});
+  assert.deepEqual(media.resolveExerciseArtwork(catalog.getById('seated-calf-raise').media,'detail',assets.exerciseImageAssets),{kind:'fallback'});
 });
 test('Batch 01 approval manifest remains byte-identical to its original integration',()=>{
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'../assets/exercises/batch-01.json'))).digest('hex'),'ec8661fc149ea500a35f9408e31815692bff87c382bf458133ffab5e30725ec3');
@@ -283,7 +284,7 @@ test('Batch 01 approval manifest remains byte-identical to its original integrat
 test('Batch 03 retains all EX-021–030 canonical bindings after Batch 04 integration',()=>{
   const nextTen=[...catalog.getAll()].sort((a,b)=>a.catalogNumber.localeCompare(b.catalogNumber)).slice(20,30);
   assert.equal(batch03.batch,'03');assert.equal(batch03.entries.length,10);
-  assert.equal(new Set(staticAssetPaths).size,40);assert.equal(Object.keys(assets.exerciseImageAssets).length,40);
+  assert.equal(new Set(staticAssetPaths).size,50);assert.equal(Object.keys(assets.exerciseImageAssets).length,50);
   for(const e of nextTen){
     const entry=batch03.entries.find(row=>row.catalogNumber===e.catalogNumber);assert.ok(entry);assert.equal(entry.exerciseId,e.id);assert.equal(entry.nameRu,e.content.ru.name);assert.equal(entry.filename,`${e.catalogNumber}-${e.id}.png`);assert.equal(entry.sourceFilename,`${Number(e.catalogNumber.slice(3))}.png`);
     assert.equal(entry.originalFile,`assets/exercises/originals/${entry.filename}`);assert.equal(entry.appFile,assets.exerciseArtworkReservations[e.media.illustrationAssetKey]);
@@ -307,7 +308,7 @@ test('Batch 04 manifest covers exactly the next ten canonical IDs and binds each
   assert.equal(batch04.batch,'04');assert.equal(batch04.status,'approved-continuation');assert.equal(batch04.exercises,'EX-031–EX-040');
   assert.equal(batch04.processing,batch03.processing);assert.deepEqual(batch04.originalDimensions,[1536,1024]);assert.deepEqual(batch04.appDimensions,[1200,800]);
   assert.deepEqual(batch04.entries.map(e=>e.catalogNumber),nextTen.map(e=>e.catalogNumber));
-  assert.deepEqual(Object.keys(assets.exerciseImageAssets).filter(key=>Number(key.slice(3,6))>=31).sort(),nextTen.map(e=>e.media.illustrationAssetKey).sort());
+  assert.deepEqual(Object.keys(assets.exerciseImageAssets).filter(key=>Number(key.slice(3,6))>=31&&Number(key.slice(3,6))<=40).sort(),nextTen.map(e=>e.media.illustrationAssetKey).sort());
   for(const e of nextTen){
     const entry=batch04.entries.find(row=>row.catalogNumber===e.catalogNumber);assert.ok(entry);
     assert.deepEqual(Object.keys(entry).sort(),Object.keys(batch03.entries[0]).sort());
@@ -318,12 +319,51 @@ test('Batch 04 manifest covers exactly the next ten canonical IDs and binds each
   }
 });
 
-test('Batch 04 boundaries preserve EX030, bind EX031/EX040, and leave EX041–060 unbound',()=>{
+test('Batch 04 retains EX030/EX031/EX040 boundary bindings; EX051–060 remain unbound',()=>{
   for(const [number,manifest] of [['EX-030',batch03],['EX-031',batch04],['EX-040',batch04]]){
     const entry=manifest.entries.find(e=>e.catalogNumber===number),exercise=catalog.getById(entry.exerciseId);
     for(const context of ['thumbnail','detail']){const artwork=media.resolveExerciseArtwork(exercise.media,context,assets.exerciseImageAssets);assert.equal(artwork.kind,'image');assert.equal(staticAssetPaths[artwork.source-1],path.resolve(__dirname,'..',entry.appFile));}
   }
-  for(const exercise of catalog.getAll().filter(e=>Number(e.catalogNumber.slice(3))>=41)){
+  for(const exercise of catalog.getAll().filter(e=>Number(e.catalogNumber.slice(3))>=51)){
+    assert.equal(Object.hasOwn(assets.exerciseImageAssets,exercise.media.illustrationAssetKey),false);
+    for(const context of ['thumbnail','detail','start','end'])assert.deepEqual(media.resolveExerciseArtwork(exercise.media,context,assets.exerciseImageAssets),{kind:'fallback'});
+  }
+});
+
+test('Batch 04 approval manifest remains byte-identical after Batch 05 integration',()=>{
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'../assets/exercises/batch-04.json'))).digest('hex'),'ecfcedd49ed751d9403c01e73e5fffbbcc061d55a5b3353ee29533d10ce8beeb');
+});
+
+test('Batch 05 manifest binds all ten existing IDs and preserves the accepted EX049/EX050 originals',()=>{
+  const nextTen=[...catalog.getAll()].sort((a,b)=>a.catalogNumber.localeCompare(b.catalogNumber)).slice(40,50);
+  assert.deepEqual(Object.keys(batch05).sort(),Object.keys(batch04).sort());
+  assert.equal(batch05.batch,'05');assert.equal(batch05.status,'approved-continuation');assert.equal(batch05.exercises,'EX-041–EX-050');
+  assert.equal(batch05.processing,batch04.processing);assert.deepEqual(batch05.originalDimensions,[1536,1024]);assert.deepEqual(batch05.appDimensions,[1200,800]);
+  assert.deepEqual(batch05.entries.map(e=>e.catalogNumber),nextTen.map(e=>e.catalogNumber));
+  assert.deepEqual(Object.keys(assets.exerciseImageAssets).filter(key=>Number(key.slice(3,6))>=41).sort(),nextTen.map(e=>e.media.illustrationAssetKey).sort());
+  assert.equal(batch05.entries.find(e=>e.catalogNumber==='EX-043').exerciseId,'leg-curl');assert.equal(batch05.entries.find(e=>e.catalogNumber==='EX-048').exerciseId,'cable-glute-kickback');
+  for(const e of nextTen){
+    const entry=batch05.entries.find(row=>row.catalogNumber===e.catalogNumber);assert.ok(entry);
+    assert.deepEqual(Object.keys(entry).sort(),Object.keys(batch04.entries[0]).sort());
+    assert.equal(entry.exerciseId,e.id);assert.equal(entry.nameRu,e.content.ru.name);assert.equal(entry.filename,`${e.catalogNumber}-${e.id}.png`);assert.equal(entry.sourceFilename,`${Number(e.catalogNumber.slice(3))}.png`);
+    assert.equal(entry.originalFile,`assets/exercises/originals/${entry.filename}`);assert.equal(entry.appFile,`assets/exercises/app/${entry.filename}`);assert.equal(entry.appFile,assets.exerciseArtworkReservations[e.media.illustrationAssetKey]);
+    for(const context of ['thumbnail','detail']){const artwork=media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets);assert.equal(artwork.kind,'image');assert.equal(artwork.assetKey,e.media.illustrationAssetKey);assert.equal(staticAssetPaths[artwork.source-1],path.resolve(__dirname,'..',entry.appFile));}
+    assert.deepEqual(media.resolveExerciseArtwork(e.media,'thumbnail',assets.exerciseImageAssets),media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets));
+    for(const context of ['start','end'])assert.deepEqual(media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets),{kind:'fallback'});
+  }
+  for(const [number,approvedHash] of [['EX-049','1665c2cca0f1f23fc6b592d95d0ffd14c26994266b51d0bdb8033e04ed6673d3'],['EX-050','6654df5b419fc60cd3e8e586cdf047d15558736b4afa1ea3a8fcd556fb26f2da']]){
+    const entry=batch05.entries.find(e=>e.catalogNumber===number);assert.equal(entry.originalSha256,approvedHash);
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'..',entry.originalFile))).digest('hex'),approvedHash);
+  }
+});
+
+test('Batch 05 boundaries preserve EX040, bind EX041/EX050, and leave EX051–060 fallback',()=>{
+  for(const [number,manifest] of [['EX-040',batch04],['EX-041',batch05],['EX-050',batch05]]){
+    const entry=manifest.entries.find(e=>e.catalogNumber===number),exercise=catalog.getById(entry.exerciseId);
+    for(const context of ['thumbnail','detail']){const artwork=media.resolveExerciseArtwork(exercise.media,context,assets.exerciseImageAssets);assert.equal(artwork.kind,'image');assert.equal(staticAssetPaths[artwork.source-1],path.resolve(__dirname,'..',entry.appFile));}
+  }
+  assert.equal(catalog.getById('seated-calf-raise').catalogNumber,'EX-051');
+  for(const exercise of catalog.getAll().filter(e=>Number(e.catalogNumber.slice(3))>=51)){
     assert.equal(Object.hasOwn(assets.exerciseImageAssets,exercise.media.illustrationAssetKey),false);
     for(const context of ['thumbnail','detail','start','end'])assert.deepEqual(media.resolveExerciseArtwork(exercise.media,context,assets.exerciseImageAssets),{kind:'fallback'});
   }
