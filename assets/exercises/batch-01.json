@@ -1,0 +1,126 @@
+{
+  "batch": "01",
+  "status": "approved-visual-master",
+  "exercises": "EX-001–EX-010",
+  "originalDimensions": [
+    1536,
+    1024
+  ],
+  "appDimensions": [
+    1200,
+    800
+  ],
+  "processing": "macOS sips --resampleWidth 1200; same 3:2 canvas, no cropping/recoloring/generation; originals unchanged",
+  "entries": [
+    {
+      "catalogNumber": "EX-001",
+      "exerciseId": "barbell-bench-press",
+      "sourceFilename": "1.png",
+      "originalFile": "assets/exercises/originals/EX-001-barbell-bench-press.png",
+      "appFile": "assets/exercises/app/EX-001-barbell-bench-press.png",
+      "originalSha256": "4f1508906a1518f996cc3e8fa729451c28441344443f3bd52c6bc2029e8bb586",
+      "appSha256": "c04df618a3909a75d005f83eeb0ffd31c495f8e53ea7eb64243a3b1aa64d8ad3",
+      "originalBytes": 2129945,
+      "appBytes": 1328024
+    },
+    {
+      "catalogNumber": "EX-002",
+      "exerciseId": "dumbbell-bench-press",
+      "sourceFilename": "2.png",
+      "originalFile": "assets/exercises/originals/EX-002-dumbbell-bench-press.png",
+      "appFile": "assets/exercises/app/EX-002-dumbbell-bench-press.png",
+      "originalSha256": "b59ddb4d23be03754bfd6cb33c83c64077ad8c30581e2cde08e3db3cf8831949",
+      "appSha256": "1cfeef61a245abbb9f55ab66aa0966f0e67164eef6c936ea5e9db341077a32f5",
+      "originalBytes": 2106881,
+      "appBytes": 1310120
+    },
+    {
+      "catalogNumber": "EX-003",
+      "exerciseId": "incline-dumbbell-press",
+      "sourceFilename": "3.png",
+      "originalFile": "assets/exercises/originals/EX-003-incline-dumbbell-press.png",
+      "appFile": "assets/exercises/app/EX-003-incline-dumbbell-press.png",
+      "originalSha256": "3943102fedca4f0d577748864eaa268e4d6fe4e5ce8a3148b4210b3481dadb98",
+      "appSha256": "9069bd83c92b509ad7d295805aefb0016ad56c220b50260a43988ca08db2944d",
+      "originalBytes": 2058592,
+      "appBytes": 1297007
+    },
+    {
+      "catalogNumber": "EX-004",
+      "exerciseId": "incline-barbell-bench-press",
+      "sourceFilename": "4.png",
+      "originalFile": "assets/exercises/originals/EX-004-incline-barbell-bench-press.png",
+      "appFile": "assets/exercises/app/EX-004-incline-barbell-bench-press.png",
+      "originalSha256": "127961166f3ef472241359578819c2c488e06c115605b381ae1989c9f75d678f",
+      "appSha256": "5b29fed3dad4c8275e313ca81db00e69bc0efd4b2d451c598106162ce6448bea",
+      "originalBytes": 2136692,
+      "appBytes": 1345660
+    },
+    {
+      "catalogNumber": "EX-005",
+      "exerciseId": "cable-fly",
+      "sourceFilename": "5.png",
+      "originalFile": "assets/exercises/originals/EX-005-cable-fly.png",
+      "appFile": "assets/exercises/app/EX-005-cable-fly.png",
+      "originalSha256": "6e997e50ac0dc6e94127cd34f4707e0f178aebaccdc4c84097cc3b268c324438",
+      "appSha256": "d6e47f0321881c9e50c4c8ef3c7b0561cc0153ed9ec8b4e7d8e76b1f14e5eec0",
+      "originalBytes": 2019919,
+      "appBytes": 1310576
+    },
+    {
+      "catalogNumber": "EX-006",
+      "exerciseId": "dumbbell-fly",
+      "sourceFilename": "6.png",
+      "originalFile": "assets/exercises/originals/EX-006-dumbbell-fly.png",
+      "appFile": "assets/exercises/app/EX-006-dumbbell-fly.png",
+      "originalSha256": "364f0a7192475e76247813768cc6f5661d8f268f1061765aecab8fd972132a7d",
+      "appSha256": "7a10962116b55193cd15a0f4bb10b6b724b4d97e8ec033745a538108263af783",
+      "originalBytes": 1958325,
+      "appBytes": 1247309
+    },
+    {
+      "catalogNumber": "EX-007",
+      "exerciseId": "push-up",
+      "sourceFilename": "7.png",
+      "originalFile": "assets/exercises/originals/EX-007-push-up.png",
+      "appFile": "assets/exercises/app/EX-007-push-up.png",
+      "originalSha256": "f8cf8c518ee1e3db006139143e48c2ccc4fb98451b41169a23536d5b5512f1c8",
+      "appSha256": "050b927acd13163f4ce1326e2d30ce674db06f5037f7b3f981f9d4cc374fbb21",
+      "originalBytes": 1850017,
+      "appBytes": 1153616
+    },
+    {
+      "catalogNumber": "EX-008",
+      "exerciseId": "chest-dip",
+      "sourceFilename": "8.png",
+      "originalFile": "assets/exercises/originals/EX-008-chest-dip.png",
+      "appFile": "assets/exercises/app/EX-008-chest-dip.png",
+      "originalSha256": "d445d3a04750abd371040b8f5bc83e0e09dff91fc4346f8fdd01289fef46d2a8",
+      "appSha256": "a9aed6030b3439ad5ad6f684c415c5e0292eaa4eaab86b39537be0b6d7c00dc9",
+      "originalBytes": 1981057,
+      "appBytes": 1284327
+    },
+    {
+      "catalogNumber": "EX-009",
+      "exerciseId": "pull-up",
+      "sourceFilename": "9.png",
+      "originalFile": "assets/exercises/originals/EX-009-pull-up.png",
+      "appFile": "assets/exercises/app/EX-009-pull-up.png",
+      "originalSha256": "1cf2c8ce51f9ec53f38bde250f23b9f113e4ca30766d37bba1a0e08adb71f513",
+      "appSha256": "d1632c3ce5610c603c25c04ccdb405340da506598ae4d7db62d58c5123707867",
+      "originalBytes": 1906875,
+      "appBytes": 1239122
+    },
+    {
+      "catalogNumber": "EX-010",
+      "exerciseId": "lat-pulldown",
+      "sourceFilename": "10.png",
+      "originalFile": "assets/exercises/originals/EX-010-lat-pulldown.png",
+      "appFile": "assets/exercises/app/EX-010-lat-pulldown.png",
+      "originalSha256": "ffc32daf169849a922f5047055b0a3dc969a7174814de1b1ac46123e9c4d6b82",
+      "appSha256": "bc05062a42e855179df191840ba1228857a59464029d72d4f79240e1baa70c4a",
+      "originalBytes": 2019146,
+      "appBytes": 1319494
+    }
+  ]
+}

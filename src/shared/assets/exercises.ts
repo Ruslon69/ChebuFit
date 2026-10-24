@@ -1,5 +1,5 @@
-// Canonical CHEBU-01 exercise illustrations: reservations only, no artwork yet.
-// After approval, bind a key below with a literal require() to its existing app file.
+// Batch 01 (EX-001–EX-010) is approved and bound below. EX-011+ remain reservations.
+// Metro requires literal local paths; there are no remote image sources.
 // One local handle serves hero and thumbnail. No URI/remote image sources.
 export const exerciseArtworkReservations = {
   'EX-001-barbell-bench-press': 'assets/exercises/app/EX-001-barbell-bench-press.png',
@@ -63,4 +63,17 @@ export const exerciseArtworkReservations = {
   'EX-059-farmers-walk': 'assets/exercises/app/EX-059-farmers-walk.png',
   'EX-060-burpee': 'assets/exercises/app/EX-060-burpee.png',
 } as const;
-export const exerciseImageAssets: Readonly<Record<string, number | undefined>> = Object.freeze({});
+// Metro supplies require(); this file-local type also supports the pure test build.
+declare const require: (path: string) => number;
+export const exerciseImageAssets: Readonly<Record<string, number | undefined>> = Object.freeze({
+  'EX-001-barbell-bench-press': require('../../../assets/exercises/app/EX-001-barbell-bench-press.png'),
+  'EX-002-dumbbell-bench-press': require('../../../assets/exercises/app/EX-002-dumbbell-bench-press.png'),
+  'EX-003-incline-dumbbell-press': require('../../../assets/exercises/app/EX-003-incline-dumbbell-press.png'),
+  'EX-004-incline-barbell-bench-press': require('../../../assets/exercises/app/EX-004-incline-barbell-bench-press.png'),
+  'EX-005-cable-fly': require('../../../assets/exercises/app/EX-005-cable-fly.png'),
+  'EX-006-dumbbell-fly': require('../../../assets/exercises/app/EX-006-dumbbell-fly.png'),
+  'EX-007-push-up': require('../../../assets/exercises/app/EX-007-push-up.png'),
+  'EX-008-chest-dip': require('../../../assets/exercises/app/EX-008-chest-dip.png'),
+  'EX-009-pull-up': require('../../../assets/exercises/app/EX-009-pull-up.png'),
+  'EX-010-lat-pulldown': require('../../../assets/exercises/app/EX-010-lat-pulldown.png'),
+});

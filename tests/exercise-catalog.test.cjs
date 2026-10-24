@@ -104,14 +104,30 @@ test('catalog, queries, detail and projections operate with no network or storag
 });
 
 const media = require(path.join(root,'features/workouts/model/exerciseMedia.js'));
-const assets = require(path.join(root,'shared/assets/exercises.js'));
+// Node has no Metro image registry. Evaluate the compiled registry with a narrow
+// local-asset require: each import must resolve to a real runtime PNG on disk.
+// Native simulator + Expo export separately validate Metro handles and decoding.
+const fs = require('node:fs'), vm = require('node:vm'), crypto = require('node:crypto');
+const staticAssetPaths = [];
+const registryModule = { exports: {} };
+vm.runInNewContext(fs.readFileSync(path.join(root,'shared/assets/exercises.js'),'utf8'), {
+  exports: registryModule.exports,
+  require: relative => {
+    const file=path.resolve(__dirname,'../src/shared/assets',relative);
+    assert.ok(file.startsWith(path.resolve(__dirname,'../assets/exercises/app')+path.sep));
+    const png=fs.readFileSync(file);assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    staticAssetPaths.push(file);return staticAssetPaths.length;
+  },
+});
+const assets = registryModule.exports;
+const batch = require('../assets/exercises/batch-01.json');
 const { formatExerciseCount } = require(path.join(root,'features/workouts/model/messages.js'));
 test('all 60 Chebu illustration reservations use permanent numbers and canonical IDs; absent files are never required',()=>{
   assert.equal(Object.keys(assets.exerciseArtworkReservations).length,60);
   for(const e of catalog.getAll()){
     const key=`${e.catalogNumber}-${e.id}`;assert.equal(e.media.illustrationAssetKey,key);
     assert.equal(assets.exerciseArtworkReservations[key],`assets/exercises/app/${key}.png`);
-    for(const context of ['detail','thumbnail','start','end'])assert.deepEqual(media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets),{kind:'fallback'});
+    for(const context of ['detail','thumbnail','start','end']){const artwork=media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets);assert.equal(artwork.kind,Number(e.catalogNumber.slice(3))<=10&&['detail','thumbnail'].includes(context)?'image':'fallback');}
   }
 });
 test('one registered local illustration serves thumbnail and detail without duplicate assets',()=>{
@@ -142,7 +158,7 @@ test('media stays detached/immutable and never changes routing, names or instruc
 test('artwork contract has bounded font-independent geometry and needs zero network calls',()=>{
   assert.equal(media.exerciseArtworkLayout.thumbnailSize,44);assert.ok(media.exerciseArtworkLayout.heroMaxHeight<=200);assert.ok(media.exerciseArtworkLayout.heroAspectRatio>1);
   const original=global.fetch;global.fetch=()=>{throw Error('Artwork must be local')};
-  try{for(const e of catalog.getAll())assert.equal(media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets).kind,'fallback');}finally{global.fetch=original;}
+  try{for(const e of catalog.getAll())assert.equal(media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets).kind,Number(e.catalogNumber.slice(3))<=10?'image':'fallback');}finally{global.fetch=original;}
 });
 test('quiet default count uses natural Russian plural forms; filtered count stays explicit',()=>{
   for(const [n,label] of [[0,'упражнений'],[1,'упражнение'],[2,'упражнения'],[5,'упражнений'],[11,'упражнений'],[12,'упражнений'],[14,'упражнений'],[21,'упражнение'],[22,'упражнения'],[36,'упражнений'],[111,'упражнений']])assert.equal(formatExerciseCount(n,'ru',false),`${n} ${label}`);
@@ -225,4 +241,23 @@ test('presentation exposes permanent number and localized group; all group/taxon
   const v=p.presentExercise(bench,'ru');assert.equal(v.catalogNumber,'EX-001');assert.equal(v.group,'chest');assert.equal(v.groupLabel,'Грудь');
   for(const locale of ['ru','en']){const copy=getExerciseMessages(locale);for(const g of domain.exerciseGroups)assert.ok(copy.groups[g]);for(const m of domain.muscles)assert.ok(copy.muscles[m]);for(const e of domain.equipmentTypes)assert.ok(copy.equipmentLabels[e]);}
   assert.equal(formatExerciseCount(60,'ru',false),'60 упражнений');assert.equal(formatExerciseCount(8,'ru',true),'Найдено: 8');
+});
+
+test('approved Batch 01 binds exactly EX-001–010, shares hero/thumbnail and preserves EX-011+ fallback',()=>{
+  const firstTen=[...catalog.getAll()].sort((a,b)=>a.catalogNumber.localeCompare(b.catalogNumber)).slice(0,10);
+  assert.equal(batch.entries.length,10);assert.equal(staticAssetPaths.length,10);
+  assert.deepEqual(Object.keys(assets.exerciseImageAssets).sort(),firstTen.map(e=>e.media.illustrationAssetKey).sort());
+  for(const e of firstTen){const entry=batch.entries.find(row=>row.catalogNumber===e.catalogNumber);assert.ok(entry);assert.equal(entry.exerciseId,e.id);assert.equal(assets.exerciseArtworkReservations[e.media.illustrationAssetKey],entry.appFile);assert.equal(staticAssetPaths[media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets).source-1],path.resolve(__dirname,'..',entry.appFile));assert.deepEqual(media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets),media.resolveExerciseArtwork(e.media,'thumbnail',assets.exerciseImageAssets));}
+  for(const e of catalog.getAll().filter(e=>Number(e.catalogNumber.slice(3))>10))for(const context of ['thumbnail','detail','start','end'])assert.deepEqual(media.resolveExerciseArtwork(e.media,context,assets.exerciseImageAssets),{kind:'fallback'});
+});
+test('approved originals retain recorded hashes; smaller runtime PNGs keep the full 3:2 canvas',()=>{
+  const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+  for(const entry of batch.entries){
+    const original=fs.readFileSync(path.resolve(__dirname,'..',entry.originalFile)),app=fs.readFileSync(path.resolve(__dirname,'..',entry.appFile));
+    assert.equal(sha(original),entry.originalSha256);assert.equal(sha(app),entry.appSha256);
+    assert.deepEqual([original.readUInt32BE(16),original.readUInt32BE(20)],batch.originalDimensions);
+    assert.deepEqual([app.readUInt32BE(16),app.readUInt32BE(20)],batch.appDimensions);
+    assert.equal(app.readUInt32BE(16)/app.readUInt32BE(20),original.readUInt32BE(16)/original.readUInt32BE(20));
+    assert.ok(app.length<original.length);assert.equal(app.length,entry.appBytes);
+  }
 });
