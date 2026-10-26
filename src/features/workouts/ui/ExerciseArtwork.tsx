@@ -13,7 +13,8 @@ export function ExerciseArtwork({ media, context, fallbackLabel }: { media?: Exe
   const [width, setWidth] = useState(0);
   const heroHeight = width ? Math.min(width / layout.heroAspectRatio, layout.heroMaxHeight) : layout.heroMaxHeight;
   const hasImage = artwork.kind === 'image' && artwork.source !== failedSource;
-  return <View style={[styles.base, context === 'detail' ? [styles.hero, { height: heroHeight }] : styles.thumbnail]}
+  const isBurpeeThumbnail = context === 'thumbnail' && artwork.kind === 'image' && artwork.assetKey === 'EX-060-burpee';
+  return <View style={[styles.base, context === 'detail' ? [styles.hero, { height: heroHeight }] : isBurpeeThumbnail ? styles.burpeeThumbnail : styles.thumbnail]}
     onLayout={context === 'detail' ? event => setWidth(event.nativeEvent.layout.width) : undefined} testID={`exercise-artwork-${context}`}
     accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     {hasImage && artwork.kind === 'image' ? <Image source={artwork.source} resizeMode="contain" style={styles.image}
@@ -26,6 +27,8 @@ export function ExerciseArtwork({ media, context, fallbackLabel }: { media?: Exe
 const styles = StyleSheet.create({
   base: { backgroundColor: t.colors.surfaceSecondary, flexShrink: 0 },
   thumbnail: { width: layout.thumbnailSize, height: layout.thumbnailSize, borderRadius: t.radii.small },
+  // Keep the approved five-phase Burpee sequence legible without cropping it.
+  burpeeThumbnail: { width: 110, height: 74, borderRadius: t.radii.small },
   hero: { width: '100%', borderRadius: t.radii.card },
   image: { width: '100%', height: '100%' },
   fallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: t.spacing.sm },

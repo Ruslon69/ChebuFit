@@ -1,4 +1,4 @@
-// Approved Batches 01–05 (EX-001–EX-050) are bound below. EX-051+ remain reservations.
+// All six approved batches (EX-001–EX-060) are bound below.
 // Metro requires literal local paths; there are no remote image sources.
 // One local handle serves hero and thumbnail. No URI/remote image sources.
 export const exerciseArtworkReservations = {
@@ -116,4 +116,14 @@ export const exerciseImageAssets: Readonly<Record<string, number | undefined>> =
   'EX-048-cable-glute-kickback': require('../../../assets/exercises/app/EX-048-cable-glute-kickback.png'),
   'EX-049-hip-abduction-machine': require('../../../assets/exercises/app/EX-049-hip-abduction-machine.png'),
   'EX-050-standing-calf-raise': require('../../../assets/exercises/app/EX-050-standing-calf-raise.png'),
+  'EX-051-seated-calf-raise': require('../../../assets/exercises/app/EX-051-seated-calf-raise.png'),
+  'EX-052-crunch': require('../../../assets/exercises/app/EX-052-crunch.png'),
+  'EX-053-hanging-leg-raise': require('../../../assets/exercises/app/EX-053-hanging-leg-raise.png'),
+  'EX-054-hanging-knee-raise': require('../../../assets/exercises/app/EX-054-hanging-knee-raise.png'),
+  'EX-055-plank': require('../../../assets/exercises/app/EX-055-plank.png'),
+  'EX-056-side-plank': require('../../../assets/exercises/app/EX-056-side-plank.png'),
+  'EX-057-cable-crunch': require('../../../assets/exercises/app/EX-057-cable-crunch.png'),
+  'EX-058-russian-twist': require('../../../assets/exercises/app/EX-058-russian-twist.png'),
+  'EX-059-farmers-walk': require('../../../assets/exercises/app/EX-059-farmers-walk.png'),
+  'EX-060-burpee': require('../../../assets/exercises/app/EX-060-burpee.png'),
 });

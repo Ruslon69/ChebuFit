@@ -16,12 +16,13 @@ Produce/review ten images → approve the complete batch → integrate only thos
 | 03 | EX-021–EX-030 | Approved continuation; integrated |
 | 04 | EX-031–EX-040 | Approved continuation; integrated |
 | 05 | EX-041–EX-050 | Approved continuation; integrated |
-| 06 | EX-051–EX-060 | Not started |
+| 06 | EX-051–EX-060 | Approved continuation; integrated — 60/60 complete |
 
 These are art-production batches, not exercise-domain behavior. Use permanent EX
 numbers and canonical IDs, never the alphabetically sorted UI list's positions.
 No exercise records, IDs, instructions or media keys changed in this integration.
-EX-051+ retain their existing unbound-key/fallback behavior.
+All 60 exercises now resolve approved local artwork in thumbnail and detail contexts.
+Optional standalone phase keys and unknown/missing media retain safe fallback behavior.
 
 ## Batch 01 mapping and provenance
 
@@ -195,16 +196,65 @@ retains Batch 04 artwork; EX-041/EX-050 use Batch 05; EX-051–EX-060 remain fal
 Root sources and the extensionless `34` are preserved. No catalog records, exercise
 IDs, instructions, media keys or UI behavior changed.
 
-`src/shared/assets/exercises.ts` retains all 60 reservations, and binds exactly fifty
-existing files across approved Batches 01–05 with literal static require calls.
+## Batch 06 — final approved continuation, 60/60 complete
+
+Batch 06 (EX-051–EX-060) completes all 60 catalog illustrations. All ten root sources
+were checked visually against existing canonical exercises, verified as valid RGB
+PNGs, and assigned SHA-256 hashes before integration. No source was missing,
+duplicated or ambiguous. Archive copies preserve every approved source byte;
+Batches 01–05 artwork, manifests and registry bindings are unchanged.
+
+| Number | Existing stable ID | Source → canonical archive/runtime filename | Original dimensions |
+| --- | --- | --- | --- |
+| EX-051 | seated-calf-raise | 51.png → EX-051-seated-calf-raise.png | 1536×1024 |
+| EX-052 | crunch | 52.png → EX-052-crunch.png | 1536×1024 |
+| EX-053 | hanging-leg-raise | 53.png → EX-053-hanging-leg-raise.png | 1536×1024 |
+| EX-054 | hanging-knee-raise | 54.png → EX-054-hanging-knee-raise.png | 1536×1024 |
+| EX-055 | plank | 55.png → EX-055-plank.png | 1774×887 |
+| EX-056 | side-plank | 56.png → EX-056-side-plank.png | 1774×887 |
+| EX-057 | cable-crunch | 57.png → EX-057-cable-crunch.png | 1774×887 |
+| EX-058 | russian-twist | 58.png → EX-058-russian-twist.png | 1774×887 |
+| EX-059 | farmers-walk | 59.png → EX-059-farmers-walk.png | 1774×887 |
+| EX-060 | burpee | 60.png → EX-060-burpee.png | 1774×887 |
+
+Originals total 17,573,871 bytes. Runtime assets total 11,164,037 bytes (about 36%
+smaller), all on 1200×800 PNG canvases. The existing `sips --resampleWidth 1200`
+processing produces 1200×800 content for EX-051–054. The wider EX-055–060 sources
+retain 1200×600 content, centered with 100 transparent pixels above and below.
+Padding copies every resampled RGB value unchanged, adds alpha only outside the
+image, and preserves color metadata. No cropping, stretching, recoloring or
+creative editing occurs. Each complete composition serves thumbnail and detail.
+
+[batch-06.json](batch-06.json) retains existing provenance fields and records exact
+hashes, byte sizes, IDs and paths. Because this batch contains mixed original
+sizes, its batch-level `originalDimensions` is `null`; every entry supplies its
+actual `originalDimensions`. Every entry also records a `contentRect` inside the
+shared 1200×800 runtime canvas. Previous manifests retain their original schemas
+and bytes. These metadata additions do not affect runtime exercise records.
+
+**EX-060 is an explicit owner-approved exception to the two-panel format.** Its
+single source contains five numbered phases in order: standing → squat/hands on
+floor → plank → return to squat → jump. The approved source hash is pinned in
+artwork tests. The rejected two-panel version is not used, and individual phases
+are never cropped or exported separately. The complete sequence remains visible
+in the existing contain-scaled hero. Only its list thumbnail is enlarged to
+110×74pt because the default 44pt thumbnail made the five phases too small to read;
+the other 59 thumbnails and all detail layouts retain their existing geometry.
+The Batch 01 visual master and ChebuFit Exercise Style v1 remain unchanged.
+
+`src/shared/assets/exercises.ts` retains all 60 reservations, and binds exactly sixty
+existing files across approved Batches 01–06 with literal static require calls.
 No dynamic paths or remote image hosting. Originals are never imported/bundled.
 After approval, future images follow
 this same registry convention, with EX-061+ reserved for later catalog additions.
 Public numbers and canonical IDs are permanent; retired numbers are never reused.
 
-The existing RN Image renderer is unchanged: contain, centered, 44pt thumbnails,
-3:2 hero up to 200pt, geometry independent of Dynamic Type. The full paired artwork
-is the hero; optional phaseAssetKeys remain unbound, not split/cropped derivatives.
+The RN Image renderer keeps contain, centered artwork and a 3:2 hero up to 200pt,
+with geometry independent of Dynamic Type. Thumbnails remain 44×44pt except the
+approved five-phase EX-060 sequence, which alone uses 110×74pt for readability.
+All detail layouts and the other 59 thumbnail layouts are unchanged. Complete
+compositions serve as heroes; optional phaseAssetKeys remain unbound, never split
+or cropped into derivatives.
 Missing/unapproved art keeps the quiet fallback. Decorative images remain hidden
 from VoiceOver; names and technique instructions carry the accessible information.
 
@@ -247,15 +297,15 @@ source, never an unrecorded edit of the archive.
 
 ## Validation and workspace
 
-`npm run test:exercises` verifies the catalog/media contract, exactly fifty real static
-imports, source/runtime hashes, dimensions, canonical mapping and EX-051+ fallback.
+`npm run test:exercises` verifies the catalog/media contract, exactly sixty real static
+imports, source/runtime hashes, mixed source dimensions, transparent padding, canonical
+mapping, complete thumbnail/detail coverage and absent-phase/unknown-media fallback.
 Node tests use a narrow PNG-import stub because numeric image handles are supplied
 by Metro; Expo export and native simulator checks validate actual bundling/decoding.
 No lint command/configuration is installed; do not add one for this batch.
 
 Integration captures belong only in
-`.artifacts/screenshots/exercise-art-batch-05/` for Batch 05; temporary checks/logs
-belong in `.artifacts/exercise-art-batch-05/`. Previous captures remain in their
+`.artifacts/screenshots/exercise-art-batch-06/` for Batch 06; temporary checks/logs
+belong in `.artifacts/exercise-art-batch-06/`. Previous captures remain in their
 existing batch directories. Both remain gitignored. Do not create Desktop task
-folders. Root sources `31.png`–`50.png` and the extensionless `34` remain untouched;
-EX-051–EX-060 are not integrated.
+folders. Root sources `31.png`–`60.png` and the extensionless `34` remain untouched.

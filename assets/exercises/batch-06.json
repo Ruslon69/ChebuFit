@@ -1,0 +1,243 @@
+{
+  "batch": "06",
+  "status": "approved-continuation",
+  "exercises": "EX-051–EX-060",
+  "originalDimensions": null,
+  "appDimensions": [
+    1200,
+    800
+  ],
+  "processing": "macOS sips --resampleWidth 1200; 2:1 sources retain 1200x600 content centered with 100px transparent top/bottom padding on a 1200x800 canvas; no cropping/recoloring/generation; originals unchanged; originalDimensions null means use per-entry dimensions",
+  "entries": [
+    {
+      "catalogNumber": "EX-051",
+      "exerciseId": "seated-calf-raise",
+      "nameRu": "Подъём на носки сидя",
+      "filename": "EX-051-seated-calf-raise.png",
+      "sourceFilename": "51.png",
+      "originalFile": "assets/exercises/originals/EX-051-seated-calf-raise.png",
+      "appFile": "assets/exercises/app/EX-051-seated-calf-raise.png",
+      "originalSha256": "ba5ad7e089017084150fbc510b5129d760af0884ce0e615ad92bc363364cad6b",
+      "appSha256": "8a7dc6b6ccfcd873afad6fda0b4a16dc23d6f8e772bc29e985f3e1f56ba14a5f",
+      "originalBytes": 1896305,
+      "appBytes": 1239759,
+      "originalDimensions": [
+        1536,
+        1024
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1200,
+        "height": 800
+      }
+    },
+    {
+      "catalogNumber": "EX-052",
+      "exerciseId": "crunch",
+      "nameRu": "Скручивания",
+      "filename": "EX-052-crunch.png",
+      "sourceFilename": "52.png",
+      "originalFile": "assets/exercises/originals/EX-052-crunch.png",
+      "appFile": "assets/exercises/app/EX-052-crunch.png",
+      "originalSha256": "7e94e3869517a8c6ec57bc3ec3cfb10f47a1f3bd47d8dd5604502b2a32d0a9e0",
+      "appSha256": "6c091bec05fde1f840b58a49863b0083729d863e9ee27bb4779fc01021f96e97",
+      "originalBytes": 1906838,
+      "appBytes": 1213830,
+      "originalDimensions": [
+        1536,
+        1024
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1200,
+        "height": 800
+      }
+    },
+    {
+      "catalogNumber": "EX-053",
+      "exerciseId": "hanging-leg-raise",
+      "nameRu": "Подъём ног в висе",
+      "filename": "EX-053-hanging-leg-raise.png",
+      "sourceFilename": "53.png",
+      "originalFile": "assets/exercises/originals/EX-053-hanging-leg-raise.png",
+      "appFile": "assets/exercises/app/EX-053-hanging-leg-raise.png",
+      "originalSha256": "3d30fb8da9c93dc28e818ff6503af2fc9a74967f7b8f92c585a981a1e699c460",
+      "appSha256": "286ab747f09d97919786f88df87e160efda83a13e5773a27f6d71cbdd8219393",
+      "originalBytes": 1769222,
+      "appBytes": 1155830,
+      "originalDimensions": [
+        1536,
+        1024
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1200,
+        "height": 800
+      }
+    },
+    {
+      "catalogNumber": "EX-054",
+      "exerciseId": "hanging-knee-raise",
+      "nameRu": "Подъём коленей в висе",
+      "filename": "EX-054-hanging-knee-raise.png",
+      "sourceFilename": "54.png",
+      "originalFile": "assets/exercises/originals/EX-054-hanging-knee-raise.png",
+      "appFile": "assets/exercises/app/EX-054-hanging-knee-raise.png",
+      "originalSha256": "f971f5b10eeb78c8942e39a8486478315a4b29fa1eb456935ae1c3fd9f4b5166",
+      "appSha256": "2c8c163568c7b5afa05f0c5efd3669a02347ba96c69ec8852cdb4fe83f5ad160",
+      "originalBytes": 1731555,
+      "appBytes": 1142431,
+      "originalDimensions": [
+        1536,
+        1024
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1200,
+        "height": 800
+      }
+    },
+    {
+      "catalogNumber": "EX-055",
+      "exerciseId": "plank",
+      "nameRu": "Планка",
+      "filename": "EX-055-plank.png",
+      "sourceFilename": "55.png",
+      "originalFile": "assets/exercises/originals/EX-055-plank.png",
+      "appFile": "assets/exercises/app/EX-055-plank.png",
+      "originalSha256": "e9a1cc6044b48e890222263202aae82706f27dd718db3c572ff1948d6e1a7d0b",
+      "appSha256": "8f6994708b584d2c07af276610e26145bd9c3183e97f41637d1a38310081c723",
+      "originalBytes": 1709493,
+      "appBytes": 1052326,
+      "originalDimensions": [
+        1774,
+        887
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 100,
+        "width": 1200,
+        "height": 600
+      }
+    },
+    {
+      "catalogNumber": "EX-056",
+      "exerciseId": "side-plank",
+      "nameRu": "Боковая планка",
+      "filename": "EX-056-side-plank.png",
+      "sourceFilename": "56.png",
+      "originalFile": "assets/exercises/originals/EX-056-side-plank.png",
+      "appFile": "assets/exercises/app/EX-056-side-plank.png",
+      "originalSha256": "3f9dd4b6701e5ddd23524897d94347af3af559aa6a2f16b060ad0673ced48a2b",
+      "appSha256": "070e58a16166467e1912019c6d3efbb841cc490847822c6178913383694d9b63",
+      "originalBytes": 1682595,
+      "appBytes": 1001186,
+      "originalDimensions": [
+        1774,
+        887
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 100,
+        "width": 1200,
+        "height": 600
+      }
+    },
+    {
+      "catalogNumber": "EX-057",
+      "exerciseId": "cable-crunch",
+      "nameRu": "Скручивания на верхнем блоке",
+      "filename": "EX-057-cable-crunch.png",
+      "sourceFilename": "57.png",
+      "originalFile": "assets/exercises/originals/EX-057-cable-crunch.png",
+      "appFile": "assets/exercises/app/EX-057-cable-crunch.png",
+      "originalSha256": "8d3e92745517bc412597814f0c8d568c90f151da85c3d4d38546146927a9649a",
+      "appSha256": "12669348b2248e1c0eef4c34d669ba6bd5ac08603698b8d6adb6b3952aee9870",
+      "originalBytes": 1672657,
+      "appBytes": 1168533,
+      "originalDimensions": [
+        1774,
+        887
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 100,
+        "width": 1200,
+        "height": 600
+      }
+    },
+    {
+      "catalogNumber": "EX-058",
+      "exerciseId": "russian-twist",
+      "nameRu": "Русские скручивания",
+      "filename": "EX-058-russian-twist.png",
+      "sourceFilename": "58.png",
+      "originalFile": "assets/exercises/originals/EX-058-russian-twist.png",
+      "appFile": "assets/exercises/app/EX-058-russian-twist.png",
+      "originalSha256": "1b323df43b82eddae46abec4ac0a2ace91968f8d5df8f24f4aa2b868a3874075",
+      "appSha256": "6d8444589da96d0bd573b5920266438452373d1fe346bbffb6a269437f6087ed",
+      "originalBytes": 1823027,
+      "appBytes": 1122374,
+      "originalDimensions": [
+        1774,
+        887
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 100,
+        "width": 1200,
+        "height": 600
+      }
+    },
+    {
+      "catalogNumber": "EX-059",
+      "exerciseId": "farmers-walk",
+      "nameRu": "Фермерская прогулка",
+      "filename": "EX-059-farmers-walk.png",
+      "sourceFilename": "59.png",
+      "originalFile": "assets/exercises/originals/EX-059-farmers-walk.png",
+      "appFile": "assets/exercises/app/EX-059-farmers-walk.png",
+      "originalSha256": "42644b5250ea56e73420045cad93652c11903212df22a8ea4e4696a273b84c61",
+      "appSha256": "54eb6091bb404fb7df944b35df1096b95be1ca7758f8413b9f4b56780bc81bad",
+      "originalBytes": 1690588,
+      "appBytes": 1021078,
+      "originalDimensions": [
+        1774,
+        887
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 100,
+        "width": 1200,
+        "height": 600
+      }
+    },
+    {
+      "catalogNumber": "EX-060",
+      "exerciseId": "burpee",
+      "nameRu": "Берпи",
+      "filename": "EX-060-burpee.png",
+      "sourceFilename": "60.png",
+      "originalFile": "assets/exercises/originals/EX-060-burpee.png",
+      "appFile": "assets/exercises/app/EX-060-burpee.png",
+      "originalSha256": "ede803278fad607751b59256ee9ce2d871c98b8d2a389596ba73d27e708a2ee6",
+      "appSha256": "8b7a6231c4512fca3af6ea6c6b3e35281772f52241bafd2b45294b7ff24b864f",
+      "originalBytes": 1691591,
+      "appBytes": 1046690,
+      "originalDimensions": [
+        1774,
+        887
+      ],
+      "contentRect": {
+        "x": 0,
+        "y": 100,
+        "width": 1200,
+        "height": 600
+      }
+    }
+  ]
+}
