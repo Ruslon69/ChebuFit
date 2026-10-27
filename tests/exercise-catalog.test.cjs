@@ -176,6 +176,12 @@ test('count formatting also works on Hermes runtimes without Intl.PluralRules',(
 });
 
 const approved = require('./fixtures/exercise-catalog-v1.json');
+// Manifest names describe artwork approval time; later catalog copy can evolve.
+const historicalArtworkNames = {
+  'EX-017': 'Жим штанги над головой',
+  'EX-020': 'Подъём гантелей в стороны',
+  'EX-058': 'Русские скручивания',
+};
 const { exerciseIdAliases, retiredExerciseIds } = require(path.join(root,'features/workouts/data/exerciseCompatibility.js'));
 test('approved v1 manifest matches all 60 numbers, names, muscles, equipment and tracking choices',()=>{
   assert.deepEqual(builtinExercises.map(e=>e.catalogNumber).sort(),Array.from({length:60},(_,i)=>`EX-${String(i+1).padStart(3,'0')}`));
@@ -183,6 +189,60 @@ test('approved v1 manifest matches all 60 numbers, names, muscles, equipment and
     const e=catalog.getById(row.id);assert.ok(e);assert.equal(e.catalogNumber,row.catalogNumber);assert.equal(e.content.ru.name,row.name);
     for(const key of ['primaryMuscles','secondaryMuscles','equipment','trackingType'])assert.deepEqual(e[key],row[key],`${row.catalogNumber} ${key}`);
     assert.equal(catalog.getById(row.requestedId),e);
+  }
+});
+test('aligned catalog instructions describe the approved seated and raised-feet variations',()=>{
+  for(const id of ['barbell-overhead-press','dumbbell-lateral-raise']){
+    const instructions=catalog.getById(id).content.ru.instructions;
+    assert.match(instructions[0],/Сядьте на скамью/);
+    assert.doesNotMatch(instructions.join(' '),/Встаньте/);
+  }
+  assert.match(catalog.getById('barbell-overhead-press').content.ru.instructions.join(' '),/снимите со стоек/);
+  assert.deepEqual(catalog.getById('dumbbell-lateral-raise').content.ru.tips,['Ведите движение локтями и не пожимайте плечами.']);
+  const twist=catalog.getById('russian-twist').content.ru.instructions.join(' ');
+  assert.match(twist,/медбол/);assert.match(twist,/приподнимите стопы над полом/);assert.match(twist,/стопы на весу/);
+  assert.doesNotMatch(twist,/оставьте стопы на опоре|сложите руки перед грудью/);
+});
+test('medicine ball is localized and filters the weighted twist while seated movements require their supports',()=>{
+  assert.ok(domain.equipmentTypes.includes('medicineBall'));assert.ok(domain.filterEquipmentTypes.includes('medicineBall'));
+  assert.equal(getExerciseMessages('ru').equipmentLabels.medicineBall,'Медбол');
+  assert.equal(getExerciseMessages('en').equipmentLabels.medicineBall,'Medicine ball');
+  assert.deepEqual(ids(catalog.search({equipment:'medicineBall'})),['russian-twist']);
+  assert.deepEqual(ids(catalog.search({equipment:'medicineBall',group:'core',muscle:'obliques'})),['russian-twist']);
+  assert.deepEqual(catalog.search({equipment:'medicineBall',group:'shoulders'}),[]);
+  assert.ok(!ids(catalog.search({equipment:'bodyweight'})).includes('russian-twist'));
+  const benches=ids(catalog.search({equipment:'bench'}));for(const id of ['barbell-overhead-press','dumbbell-lateral-raise'])assert.ok(benches.includes(id));
+  assert.ok(ids(catalog.search({equipment:'rack'})).includes('barbell-overhead-press'));
+  assert.equal(benches.length,15);assert.equal(catalog.search({equipment:'rack'}).length,3);assert.equal(catalog.search({equipment:'bodyweight'}).length,6);
+  const offered=domain.filterEquipmentTypes.filter(item=>catalog.getAll().some(exercise=>domain.matchesEquipment(exercise,item)));
+  assert.equal(offered.length,13);
+});
+test('aligned variants retain generic discovery while adding precise seated and medicine-ball aliases',()=>{
+  for(const [text,id] of [
+    ['Жим штанги над головой','barbell-overhead-press'],['military press','barbell-overhead-press'],['армейский жим','barbell-overhead-press'],
+    ['Seated Barbell Shoulder Press','barbell-overhead-press'],['Seated Barbell Overhead Press','barbell-overhead-press'],
+    ['Seated Dumbbell Lateral Raise','dumbbell-lateral-raise'],['махи гантелями в стороны сидя','dumbbell-lateral-raise'],
+    ['Russian Twist','russian-twist'],['Weighted Russian Twist','russian-twist'],['Medicine Ball Russian Twist','russian-twist'],
+    ['медицинским мячом','russian-twist'],['поднятыми стопами','russian-twist'],
+  ])assert.equal(catalog.search({text})[0]?.id,id,text);
+  assert.deepEqual(catalog.search({text:'Жим штанги стоя'}),[]);
+});
+test('aligned details project current names, required equipment and weight/reps with the existing Russian fallback',()=>{
+  const expectedEquipment={
+    'barbell-overhead-press':{ru:['Штанга','Скамья','Стойки'],en:['Barbell','Bench','Rack']},
+    'dumbbell-lateral-raise':{ru:['Гантели','Скамья'],en:['Dumbbells','Bench']},
+    'russian-twist':{ru:['Медбол'],en:['Medicine ball']},
+  };
+  for(const [id,equipment] of Object.entries(expectedEquipment)){
+    const exercise=catalog.getById(id),row=approved.find(e=>e.id===id);
+    assert.equal(exercise.trackingType,'weightReps');assert.equal(exercise.content.en,undefined);
+    for(const locale of ['ru','en']){
+      const detail=p.presentExercise(exercise,locale);
+      assert.equal(detail.name,row.name);assert.equal(detail.catalogNumber,row.catalogNumber);assert.deepEqual(detail.equipment,equipment[locale]);
+      assert.equal(detail.tracking,getExerciseMessages(locale).trackingLabels.weightReps);
+      assert.deepEqual(detail.instructions,exercise.content.ru.instructions);assert.deepEqual(detail.media,exercise.media);
+      assert.deepEqual(p.exerciseRoute(detail.id),{pathname:'/exercises/[id]',params:{id}});
+    }
   }
 });
 test('catalog numbers survive reorder, alphabetical sort, search and filters; EX-061+ is supported',()=>{
@@ -272,7 +332,7 @@ test('Batch 02 binds exactly the next ten canonical IDs, with complete RU/filena
   assert.equal(batch02.batch,'02');assert.equal(batch02.entries.length,10);
   assert.deepEqual(Object.keys(assets.exerciseImageAssets).sort(),[...batch.entries,...batch02.entries,...batch03.entries,...batch04.entries,...batch05.entries,...batch06.entries].map(e=>`${e.catalogNumber}-${e.exerciseId}`).sort());
   for(const e of nextTen){
-    const entry=batch02.entries.find(row=>row.catalogNumber===e.catalogNumber);assert.ok(entry);assert.equal(entry.exerciseId,e.id);assert.equal(entry.nameRu,e.content.ru.name);assert.equal(entry.filename,`${e.catalogNumber}-${e.id}.png`);
+    const entry=batch02.entries.find(row=>row.catalogNumber===e.catalogNumber);assert.ok(entry);assert.equal(entry.exerciseId,e.id);assert.equal(entry.nameRu,historicalArtworkNames[e.catalogNumber]??e.content.ru.name);assert.equal(entry.filename,`${e.catalogNumber}-${e.id}.png`);
     assert.equal(entry.appFile,assets.exerciseArtworkReservations[e.media.illustrationAssetKey]);
     const detail=media.resolveExerciseArtwork(e.media,'detail',assets.exerciseImageAssets);assert.equal(detail.kind,'image');assert.equal(staticAssetPaths[detail.source-1],path.resolve(__dirname,'..',entry.appFile));assert.deepEqual(detail,media.resolveExerciseArtwork(e.media,'thumbnail',assets.exerciseImageAssets));
   }
@@ -373,12 +433,16 @@ test('Batch 06 completes 60/60 canonical thumbnail/detail bindings and preserves
   assert.equal(batch06.entries.length,10);assert.deepEqual(batch06.entries.map(e=>e.exerciseId),expectedIds);
   assert.equal(staticAssetPaths.length,60);assert.equal(new Set(staticAssetPaths).size,60);assert.deepEqual(Object.keys(assets.exerciseImageAssets).sort(),Object.keys(assets.exerciseArtworkReservations).sort());
   for(const [index,entry] of batch06.entries.entries()){
-    const number=51+index,exercise=catalog.getById(entry.exerciseId);assert.equal(entry.catalogNumber,`EX-${String(number).padStart(3,'0')}`);assert.equal(entry.catalogNumber,exercise.catalogNumber);assert.equal(entry.nameRu,exercise.content.ru.name);
+    const number=51+index,exercise=catalog.getById(entry.exerciseId);assert.equal(entry.catalogNumber,`EX-${String(number).padStart(3,'0')}`);assert.equal(entry.catalogNumber,exercise.catalogNumber);assert.equal(entry.nameRu,historicalArtworkNames[exercise.catalogNumber]??exercise.content.ru.name);
     assert.equal(entry.filename,`${entry.catalogNumber}-${exercise.id}.png`);assert.equal(entry.sourceFilename,`${number}.png`);assert.equal(entry.originalFile,`assets/exercises/originals/${entry.filename}`);assert.equal(entry.appFile,`assets/exercises/app/${entry.filename}`);
     assert.deepEqual(entry.originalDimensions,number<=54?[1536,1024]:[1774,887]);assert.deepEqual(entry.contentRect,number<=54?{x:0,y:0,width:1200,height:800}:{x:0,y:100,width:1200,height:600});
     for(const context of ['thumbnail','detail']){const artwork=media.resolveExerciseArtwork(exercise.media,context,assets.exerciseImageAssets);assert.equal(artwork.kind,'image');assert.equal(artwork.assetKey,exercise.media.illustrationAssetKey);assert.equal(staticAssetPaths[artwork.source-1],path.resolve(__dirname,'..',entry.appFile));}
   }
   const previous=batch05.entries.find(e=>e.catalogNumber==='EX-050');assert.equal(staticAssetPaths[media.resolveExerciseArtwork(catalog.getById(previous.exerciseId).media,'detail',assets.exerciseImageAssets).source-1],path.resolve(__dirname,'..',previous.appFile));
+});
+
+test('Batch 06 approval manifest remains byte-identical after catalog alignment',()=>{
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'../assets/exercises/batch-06.json'))).digest('hex'),'d30c93b652bab49dea53c10654abd6044534786a751a7b408d8beaa99e6cb310');
 });
 
 test('Batch 06 wide compositions have transparent padding and retain the approved five-phase Burpee',()=>{

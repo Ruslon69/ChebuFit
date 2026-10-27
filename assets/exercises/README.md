@@ -309,3 +309,25 @@ Integration captures belong only in
 belong in `.artifacts/exercise-art-batch-06/`. Previous captures remain in their
 existing batch directories. Both remain gitignored. Do not create Desktop task
 folders. Root sources `31.png`–`60.png` and the extensionless `34` remain untouched.
+
+## TASK 23.3 — catalog alignment after artwork approval
+
+The owner approved later catalog corrections for EX-017, EX-020 and EX-058:
+
+| Number | Current catalog name | Illustrated variation / required equipment |
+| --- | --- | --- |
+| EX-017 | Жим штанги сидя | Seated barbell shoulder press; barbell, bench, rack |
+| EX-020 | Подъём гантелей в стороны сидя | Seated dumbbell lateral raise; dumbbells, bench |
+| EX-058 | Русские скручивания с медболом | Medicine-ball Russian twist with raised feet; medicine ball |
+
+This resolves the later content-alignment findings without changing an approved
+illustration, filename, hash, manifest or image binding. The Batch 02 content note
+above records the state at that integration; the catalog now describes the approved
+seated variations. Original mapping tables and manifest `nameRu` fields retain the
+historical approval-time names. Current names/equipment/tracking are covered by the
+catalog fixture and presentation tests, independently of artwork provenance.
+
+The immutable Batch 01 visual master and all six approved batch manifests remain
+unchanged. Alignment QA screenshots belong in
+`.artifacts/screenshots/exercise-catalog-alignment/`; checks and export logs belong
+in `.artifacts/exercise-catalog-alignment/`. Neither directory is committed.

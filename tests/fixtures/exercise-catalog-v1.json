@@ -268,7 +268,7 @@
     "catalogNumber": "EX-017",
     "requestedId": "barbell-overhead-press",
     "id": "barbell-overhead-press",
-    "name": "Жим штанги над головой",
+    "name": "Жим штанги сидя",
     "primaryMuscles": [
       "shoulders"
     ],
@@ -276,7 +276,9 @@
       "triceps"
     ],
     "equipment": [
-      "barbell"
+      "barbell",
+      "bench",
+      "rack"
     ],
     "trackingType": "weightReps"
   },
@@ -318,13 +320,14 @@
     "catalogNumber": "EX-020",
     "requestedId": "dumbbell-lateral-raise",
     "id": "dumbbell-lateral-raise",
-    "name": "Подъём гантелей в стороны",
+    "name": "Подъём гантелей в стороны сидя",
     "primaryMuscles": [
       "shoulders"
     ],
     "secondaryMuscles": [],
     "equipment": [
-      "dumbbells"
+      "dumbbells",
+      "bench"
     ],
     "trackingType": "weightReps"
   },
@@ -902,7 +905,7 @@
     "catalogNumber": "EX-058",
     "requestedId": "russian-twist",
     "id": "russian-twist",
-    "name": "Русские скручивания",
+    "name": "Русские скручивания с медболом",
     "primaryMuscles": [
       "obliques"
     ],
@@ -910,9 +913,9 @@
       "abs"
     ],
     "equipment": [
-      "bodyweight"
+      "medicineBall"
     ],
-    "trackingType": "reps"
+    "trackingType": "weightReps"
   },
   {
     "catalogNumber": "EX-059",

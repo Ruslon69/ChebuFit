@@ -85,7 +85,7 @@ Burpee EX-060 is canonically Всё тело. Calves are grouped under Ноги.
 ## Equipment and tracking
 
 Equipment IDs: `barbell`, `dumbbells`, `machine`, `cable`, `bodyweight`, `bench`,
-`pullUpBar`, `ezBar`, `kettlebell`, `rack`, `dipBars`, `preacherBench`, `other`,
+`pullUpBar`, `ezBar`, `kettlebell`, `medicineBall`, `rack`, `dipBars`, `preacherBench`, `other`,
 `machineOrBarbell`, `barbellOrEzBar`, `dumbbellOrKettlebell`.
 The temporary old tokens `dumbbell`/`pullupBar` are normalized to approved
 `dumbbells`/`pullUpBar`; no filters or exercise definitions are persisted.
@@ -100,6 +100,34 @@ Tracking remains `weightReps` (Вес и повторения), `reps` (Повт
 (Время). Bodyweight movements do not invent external weights. Planks and Farmer's
 Walk use duration; future carry distance, added load/assistance and unilateral side
 semantics need deliberate extensions, not guesses from translated names.
+
+### TASK 23.3 — catalog alignment and TASK 24 tracking boundary
+
+The owner-approved illustrations define the displayed variations for EX-017,
+EX-020 and EX-058. Their Russian names, instructions and discovery aliases now
+describe a seated barbell press, seated lateral raises and a medicine-ball Russian
+twist with raised feet. EX-017 requires `barbell`, `bench`, `rack`; EX-020 requires
+`dumbbells`, `bench`; EX-058 requires `medicineBall` (Медбол / Medicine ball).
+All three use `weightReps`. Canonical IDs, EX numbers, muscle memberships and media
+keys remain unchanged; the other 57 catalog records are unchanged.
+
+The bench filter now includes EX-017/EX-020 (15 results), rack includes EX-017
+(3), medicine ball finds EX-058 (1), and bodyweight excludes EX-058 (6). Broad
+English/Russian aliases remain discoverable; the explicitly standing phrase
+«Жим штанги стоя» no longer redirects to the seated EX-017.
+
+**Tracking compatibility inspection:** workout logging, set-entry fields, load
+validation and workout persistence do not exist yet. `weightReps` currently labels
+catalog metadata and detail presentation only; it cannot require a non-null load.
+There is no existing optional-weight logging behavior to exercise or change.
+TASK 24 must define how an omitted/unknown weight is represented and validated
+when recording repetitions, without inventing a zero load or requiring a fictitious
+weight. Optional-weight support must be assessed when that logging contract exists;
+this catalog alignment does not implement a session/set model or new validation.
+
+Artwork manifests retain the names recorded at approval time. Their historical
+`nameRu` values are not mutable catalog display names; fixture/presentation tests
+cover current copy separately from artwork provenance and static-asset integrity.
 
 ## Search and browsing
 
@@ -197,10 +225,10 @@ are documented above and resolve to these same records.
 | EX-014 | t-bar-row | Тяга Т-грифа | Спина |
 | EX-015 | straight-arm-pulldown | Пуловер на верхнем блоке | Спина |
 | EX-016 | back-extension | Гиперэкстензия | Спина |
-| EX-017 | barbell-overhead-press | Жим штанги над головой | Плечи |
+| EX-017 | barbell-overhead-press | Жим штанги сидя | Плечи |
 | EX-018 | dumbbell-shoulder-press | Жим гантелей сидя | Плечи |
 | EX-019 | arnold-press | Жим Арнольда | Плечи |
-| EX-020 | dumbbell-lateral-raise | Подъём гантелей в стороны | Плечи |
+| EX-020 | dumbbell-lateral-raise | Подъём гантелей в стороны сидя | Плечи |
 | EX-021 | dumbbell-front-raise | Подъём гантелей перед собой | Плечи |
 | EX-022 | rear-delt-fly | Обратное разведение гантелей | Плечи |
 | EX-023 | face-pull | Face Pull | Плечи |
@@ -238,6 +266,6 @@ are documented above and resolve to these same records.
 | EX-055 | plank | Планка | Пресс и корпус |
 | EX-056 | side-plank | Боковая планка | Пресс и корпус |
 | EX-057 | cable-crunch | Скручивания на верхнем блоке | Пресс и корпус |
-| EX-058 | russian-twist | Русские скручивания | Пресс и корпус |
+| EX-058 | russian-twist | Русские скручивания с медболом | Пресс и корпус |
 | EX-059 | farmers-walk | Фермерская прогулка | Пресс и корпус |
 | EX-060 | burpee | Берпи | Всё тело |
