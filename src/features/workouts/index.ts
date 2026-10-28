@@ -3,3 +3,9 @@ export { muscles, equipmentTypes, filterEquipmentTypes, trackingTypes, exerciseG
 export type { Exercise, ExerciseId, ExerciseCatalogNumber, ExerciseGroup, ExerciseMedia, ExerciseContent, ExerciseTrackingType, Muscle, Equipment } from './domain/exercise';
 export type { ExerciseCatalogRepository, ExerciseCatalogQuery } from './application/ExerciseCatalogRepository';
 export { createLocalExerciseCatalog } from './application/LocalExerciseCatalog';
+export * from './domain/workout';
+export * from './domain/workoutOperations';
+export { createWorkoutService } from './application/WorkoutService';
+export type { WorkoutService } from './application/WorkoutService';
+export { decodeWorkoutState, initialWorkoutState, workoutSchemaVersion, workoutUnits } from './application/WorkoutRepository';
+export type { WorkoutRepository, WorkoutStateV1, WorkoutMode } from './application/WorkoutRepository';
