@@ -96,7 +96,8 @@ an empty weight input absent rather than converting it to zero.
   `2026-10-27T10:00:00.000Z`. Updated templates cannot predate creation/previous
   updates. Set timestamps cannot predate session start or exceed session completion.
 - Names are trimmed nonempty text up to 120 characters; descriptions/notes up to
-  2000. Control characters are rejected. IDs use 1–128 ASCII letters, digits,
+  2000. TASK 25.1 permits LF paragraphs only in template descriptions; names and
+  exercise notes remain single-line. Other control characters are rejected. IDs use 1–128 ASCII letters, digits,
   underscores or hyphens. Optional text is omitted, rather than stored as blank.
 - Ordered arrays must have contiguous zero-based `order` matching their position.
   Corrupt order is rejected, never silently sorted. Operations explicitly compact
@@ -123,7 +124,7 @@ convenience supplies UUIDs and the clock. An ad-hoc session starts empty and can
 receive canonical exercises using `addSessionExercise`.
 
 The service exposes `saveTemplate` (create only), `updateTemplate(previous, next)`,
-`deleteTemplate`, `listTemplates`, `loadTemplate`; `saveSession` (create only),
+`deleteTemplate(id, expected?)`, `listTemplates`, `loadTemplate`; `saveSession` (create only),
 `updateSession(previous, next)`, `startSession`, `completeSession`, `cancelSession`,
 `loadSession`, `listSessionHistory`, `listActiveSessions`, `loadRecoveryCandidate`
 and `subscribe`.
@@ -134,6 +135,10 @@ Inputs are detached before queueing. Template IDs/creation times and session
 IDs/start times/template provenance cannot be changed by an update. Existing
 session exercises retain their canonical ID, tracking contract and planned
 snapshot. New exercises are validated against the current catalog.
+
+TASK 25 supplies the optional reviewed template snapshot to `deleteTemplate`.
+The comparison runs inside the mutation queue, so confirmation cannot delete a
+template changed since it was displayed. Existing ID-only callers remain supported.
 
 Templates list by updated time descending, then ID ascending. Session history and
 active sessions list by start time descending, then ID ascending. Comparisons use
@@ -244,7 +249,7 @@ acknowledged commit and cannot invalidate committed data.
   AsyncStorage has no cross-process compare-and-swap guarantee.
 - Whole snapshots favor simple recovery over unbounded history scale. There is no
   automatic cleanup or retention policy. Capacity/storage errors preserve history.
-- No recovery UI, import/export workflow, session editor/logger UI, notifications,
+- TASK 25 adds the template editor UI. No recovery UI, import/export workflow, session editor/logger UI, notifications,
   rest timer, workout rewards, cross-device sync or post-completion correction UI
   is built. Corruption requires explicit recovery/export tooling, not an automatic
   rollback that could hide newer records.

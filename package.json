@@ -41,7 +41,8 @@
     "test:scanner": "node scripts/test-rewards.cjs --scanner",
     "test:personal-foods": "node scripts/test-rewards.cjs --personal-foods",
     "test:exercises": "node scripts/test-rewards.cjs --exercises",
-    "test:workouts": "node scripts/test-rewards.cjs --workouts"
+    "test:workouts": "node scripts/test-rewards.cjs --workouts",
+    "test:workout-builder": "node scripts/test-rewards.cjs --workout-builder"
   },
   "private": true
 }

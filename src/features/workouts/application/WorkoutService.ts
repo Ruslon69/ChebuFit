@@ -67,11 +67,15 @@ export function createWorkoutService(repository: WorkoutRepository, catalog: Wor
         return commit(state.value, { ...state.value, templates: state.value.templates.map(item => item.id === after.value.id ? after.value : item) }, after.value);
       });
     },
-    deleteTemplate(id: string): Promise<WorkoutResult<void>> {
+    deleteTemplate(id: string, expected?: WorkoutTemplate): Promise<WorkoutResult<void>> {
       if (!isWorkoutId(id)) return Promise.resolve(failure('invalidId'));
+      const before = expected === undefined ? undefined : parseWorkoutTemplate(expected);
+      if (before && !before.ok) return Promise.resolve(before);
+      if (before?.ok && before.value.id !== id) return Promise.resolve(failure('conflict'));
       return serial(async () => {
         const state = await read(); if (!state.ok) return state;
-        if (!state.value.templates.some(item => item.id === id)) return failure('notFound');
+        const current = state.value.templates.find(item => item.id === id); if (!current) return failure('notFound');
+        if (before?.ok && !same(current, before.value)) return failure('conflict');
         return commit(state.value, { ...state.value, templates: state.value.templates.filter(item => item.id !== id), deletedTemplateIds: [...state.value.deletedTemplateIds, id] }, undefined);
       });
     },

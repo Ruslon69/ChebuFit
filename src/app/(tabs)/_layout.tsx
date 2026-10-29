@@ -11,7 +11,9 @@ import { QuickAdd } from '../../application/quick-add/QuickAdd';
 
 export default function MainTabsLayout() {
   const { navigation } = useMessages();
-  const nutritionIsVisible = usePathname() === '/nutrition';
+  const pathname = usePathname();
+  const nutritionIsVisible = pathname === '/nutrition';
+  const workoutsIsVisible = pathname === '/workouts';
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
   const tabBarHeight = Math.max(tokens.size.tabBar, tokens.size.iconLarge + tokens.typography.caption.lineHeight * fontScale + tokens.spacing.md) + insets.bottom;
@@ -80,14 +82,14 @@ export default function MainTabsLayout() {
         />
         <Tabs.Screen
           name="workouts"
-          options={{ title: navigation.workouts, tabBarButtonTestID: 'tab-workouts', tabBarAccessibilityLabel: navigation.workouts, tabBarIcon: ({ color }) => <Icon name="workouts" color={color} /> }}
+          options={{ title: navigation.workouts, sceneStyle: { backgroundColor: tokens.colors.background, paddingBottom: 0 }, tabBarButtonTestID: 'tab-workouts', tabBarAccessibilityLabel: navigation.workouts, tabBarIcon: ({ color }) => <Icon name="workouts" color={color} /> }}
         />
         <Tabs.Screen
           name="progress"
           options={{ title: navigation.progress, tabBarButtonTestID: 'tab-progress', tabBarAccessibilityLabel: navigation.progress, tabBarIcon: ({ color }) => <Icon name="progress" color={color} /> }}
         />
       </Tabs>
-      {!nutritionIsVisible && <QuickAdd tabBarHeight={tabBarHeight} />}
+      {!nutritionIsVisible && !workoutsIsVisible && <QuickAdd tabBarHeight={tabBarHeight} />}
     </View>
   );
 }

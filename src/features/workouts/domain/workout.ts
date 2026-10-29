@@ -27,12 +27,14 @@ export type WorkoutSessionStatus = 'inProgress' | 'completed' | 'cancelled';
 export type WorkoutSession = Readonly<{ id: string; templateId?: string; startedAt: string; completedAt?: string; status: WorkoutSessionStatus; exercises: readonly WorkoutSessionExercise[] }>;
 
 export const success = <T,>(value: T): WorkoutResult<T> => ({ ok: true, value });
-export const failure = (error: Extract<WorkoutResult<never>, { ok: false }>['error'], path?: string): WorkoutResult<never> => ({ ok: false, error, ...(path ? { path } : {}) });
+export const failure = (error: Extract<WorkoutResult<never>, { ok: false }>['error'], path?: string): Extract<WorkoutResult<never>, { ok: false }> => ({ ok: false, error, ...(path ? { path } : {}) });
 export const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const hasOnlyKeys = (value: Record<string, unknown>, allowed: readonly string[]) => Object.keys(value).every(key => allowed.includes(key));
 export const isWorkoutId = (value: unknown): value is string => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
 export const isMetricInteger = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && !Object.is(value, -0);
 export const isWorkoutText = (value: unknown, max: number = workoutLimits.text): value is string => typeof value === 'string' && value === value.trim() && value.length > 0 && value.length <= max && !/[\u0000-\u001f\u007f]/.test(value);
+/** Descriptions may contain LF paragraphs; names and exercise notes stay single-line. */
+export const isWorkoutDescription = (value: unknown): value is string => typeof value === 'string' && value === value.trim() && value.length > 0 && value.length <= workoutLimits.text && !/[\u0000-\u0009\u000b-\u001f\u007f]/.test(value);
 export const isWorkoutTimestamp = (value: unknown): value is string => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false;
   const parsed = new Date(value); return Number.isFinite(parsed.getTime()) && parsed.toISOString() === value;
@@ -102,7 +104,7 @@ function ordered<T extends { id: string; order: number }>(values: unknown, max: 
 }
 export function parseWorkoutTemplate(value: unknown): WorkoutResult<WorkoutTemplate> {
   if (!isRecord(value) || !hasOnlyKeys(value, ['id', 'name', 'description', 'exercises', 'createdAt', 'updatedAt']) || !isWorkoutId(value.id)
-    || !isWorkoutText(value.name, workoutLimits.name) || (value.description !== undefined && !isWorkoutText(value.description))) return failure('invalidTemplate');
+    || !isWorkoutText(value.name, workoutLimits.name) || (value.description !== undefined && !isWorkoutDescription(value.description))) return failure('invalidTemplate');
   if (!isWorkoutTimestamp(value.createdAt) || !isWorkoutTimestamp(value.updatedAt) || value.updatedAt < value.createdAt) return failure('invalidTimestamp');
   const ids = new Set([value.id]);
   const exercises = ordered<WorkoutTemplateExercise>(value.exercises, workoutLimits.exercises, ids, entry => {

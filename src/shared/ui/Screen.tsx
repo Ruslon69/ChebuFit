@@ -8,17 +8,18 @@ type ScreenProps = PropsWithChildren<{
   edges?: Edge[];
   scroll?: boolean;
   keyboardAware?: boolean;
+  automaticallyAdjustKeyboardInsets?: boolean;
   contentContainerStyle?: StyleProp<ViewStyle>;
   testID?: string;
 }>;
 
-export function Screen({ children, edges, scroll = false, keyboardAware = false, contentContainerStyle, testID }: ScreenProps) {
+export function Screen({ children, edges, scroll = false, keyboardAware = false, automaticallyAdjustKeyboardInsets = keyboardAware, contentContainerStyle, testID }: ScreenProps) {
   return (
     <SafeAreaView edges={edges} style={styles.screen} testID={testID}>
       {scroll ? (
         <ScrollView
           contentInsetAdjustmentBehavior="never"
-          automaticallyAdjustKeyboardInsets={keyboardAware}
+          automaticallyAdjustKeyboardInsets={automaticallyAdjustKeyboardInsets}
           keyboardDismissMode={keyboardAware ? 'interactive' : 'none'}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, contentContainerStyle]}
