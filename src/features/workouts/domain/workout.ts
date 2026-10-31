@@ -24,7 +24,12 @@ export type WorkoutSessionExercise = Readonly<{
   trackingType: ExerciseTrackingType; plannedSets: readonly PlannedSet[];
 }>;
 export type WorkoutSessionStatus = 'inProgress' | 'completed' | 'cancelled';
-export type WorkoutSession = Readonly<{ id: string; templateId?: string; startedAt: string; completedAt?: string; status: WorkoutSessionStatus; exercises: readonly WorkoutSessionExercise[] }>;
+export type ExecutionSet = Readonly<{ id: string; order: number; source: 'planned' | 'extra'; status: 'pending' | 'completed' | 'skipped'; resultSetId?: string; skippedAt?: string }>;
+export type RestTimer = Readonly<{ id: string; duration: DurationMilliseconds; startedAt: string; updatedAt: string; status: 'running' | 'paused' | 'finished' | 'skipped'; endsAt?: string; remaining?: DurationMilliseconds }>;
+export type WorkoutExecution = Readonly<{ schemaVersion: 1; restDuration: DurationMilliseconds; timer: RestTimer | null; exercises: readonly Readonly<{ exerciseInstanceId: string; sets: readonly ExecutionSet[] }>[] }>;
+export type WorkoutSession = Readonly<{ id: string; name?: string; templateId?: string; startedAt: string; completedAt?: string; cancelledAt?: string; status: WorkoutSessionStatus; exercises: readonly WorkoutSessionExercise[]; execution?: WorkoutExecution }>;
+export const maxRestDuration = 86_400_000;
+export const defaultRestDuration = 90_000 as DurationMilliseconds;
 
 export const success = <T,>(value: T): WorkoutResult<T> => ({ ok: true, value });
 export const failure = (error: Extract<WorkoutResult<never>, { ok: false }>['error'], path?: string): Extract<WorkoutResult<never>, { ok: false }> => ({ ok: false, error, ...(path ? { path } : {}) });
@@ -117,11 +122,13 @@ export function parseWorkoutTemplate(value: unknown): WorkoutResult<WorkoutTempl
   return success(immutable({ id: value.id, name: value.name, ...(value.description !== undefined ? { description: value.description as string } : {}), exercises: exercises.value, createdAt: value.createdAt, updatedAt: value.updatedAt }));
 }
 export function parseWorkoutSession(value: unknown): WorkoutResult<WorkoutSession> {
-  if (!isRecord(value) || !hasOnlyKeys(value, ['id', 'templateId', 'startedAt', 'completedAt', 'status', 'exercises']) || !isWorkoutId(value.id)
+  if (!isRecord(value) || !hasOnlyKeys(value, ['id', 'name', 'templateId', 'startedAt', 'completedAt', 'cancelledAt', 'status', 'exercises', 'execution']) || !isWorkoutId(value.id)
+    || value.name !== undefined && !isWorkoutText(value.name, workoutLimits.name)
     || (value.templateId !== undefined && (!isWorkoutId(value.templateId) || value.templateId === value.id)) || !['inProgress', 'completed', 'cancelled'].includes(value.status as string)) return failure('invalidSession');
   if (!isWorkoutTimestamp(value.startedAt) || (value.completedAt !== undefined && !isWorkoutTimestamp(value.completedAt))) return failure('invalidTimestamp');
   if (value.status === 'completed' ? value.completedAt === undefined || (value.completedAt as string) < value.startedAt : value.completedAt !== undefined) return failure('invalidTransition');
-  const ids = new Set([value.id]), startedAt = value.startedAt, endedAt = value.completedAt as string | undefined;
+  if (value.cancelledAt !== undefined && (!isWorkoutTimestamp(value.cancelledAt) || value.cancelledAt < value.startedAt || value.status !== 'cancelled')) return failure('invalidTimestamp', 'cancelledAt');
+  const ids = new Set([value.id]), startedAt = value.startedAt, endedAt = (value.completedAt ?? value.cancelledAt) as string | undefined;
   const exercises = ordered<WorkoutSessionExercise>(value.exercises, workoutLimits.exercises, ids, entry => {
     if (!isRecord(entry) || !hasOnlyKeys(entry, ['id', 'exerciseId', 'order', 'sets', 'notes', 'trackingType', 'plannedSets']) || !isWorkoutId(entry.id)
       || !parseExerciseId(entry.exerciseId) || !isMetricInteger(entry.order) || !trackingTypes.includes(entry.trackingType as ExerciseTrackingType)
@@ -134,6 +141,69 @@ export function parseWorkoutSession(value: unknown): WorkoutResult<WorkoutSessio
   });
   if (!exercises.ok) return exercises;
   if (value.status === 'completed' && !exercises.value.some(entry => entry.sets.length > 0)) return failure('invalidSession', 'emptyCompletion');
-  return success(immutable({ id: value.id, ...(value.templateId !== undefined ? { templateId: value.templateId as string } : {}), startedAt,
-    ...(endedAt !== undefined ? { completedAt: endedAt } : {}), status: value.status as WorkoutSessionStatus, exercises: exercises.value }));
+  const session: WorkoutSession = { id: value.id, ...(value.name !== undefined ? { name: value.name as string } : {}), ...(value.templateId !== undefined ? { templateId: value.templateId as string } : {}), startedAt,
+    ...(value.completedAt !== undefined ? { completedAt: value.completedAt as string } : {}), ...(value.cancelledAt !== undefined ? { cancelledAt: value.cancelledAt as string } : {}), status: value.status as WorkoutSessionStatus, exercises: exercises.value };
+  if (value.execution === undefined) return success(immutable(session));
+  const execution = parseWorkoutExecution(value.execution, session); if (!execution.ok) return execution;
+  return success(immutable({ ...session, execution: execution.value }));
+}
+
+export function parseRestTimer(value: unknown): WorkoutResult<RestTimer> {
+  if (!isRecord(value) || !hasOnlyKeys(value, ['id', 'duration', 'startedAt', 'updatedAt', 'status', 'endsAt', 'remaining']) || !isWorkoutId(value.id)
+    || !isMetricInteger(value.duration) || value.duration > maxRestDuration || !isWorkoutTimestamp(value.startedAt) || !isWorkoutTimestamp(value.updatedAt)
+    || value.updatedAt < value.startedAt || !['running', 'paused', 'finished', 'skipped'].includes(value.status as string)) return failure('invalidValue', 'restTimer');
+  if (value.status === 'running') {
+    if (!isWorkoutTimestamp(value.endsAt) || value.endsAt <= value.updatedAt || Date.parse(value.endsAt) - Date.parse(value.updatedAt) > value.duration || value.remaining !== undefined) return failure('invalidValue', 'restTimer.endsAt');
+  } else if (value.status === 'paused') {
+    if (!isMetricInteger(value.remaining) || value.remaining < 1 || value.remaining > value.duration || value.endsAt !== undefined) return failure('invalidValue', 'restTimer.remaining');
+  } else if (value.remaining !== undefined || value.endsAt !== undefined) return failure('invalidValue', 'restTimer.status');
+  return success(immutable({ id: value.id, duration: value.duration as DurationMilliseconds, startedAt: value.startedAt, updatedAt: value.updatedAt, status: value.status as RestTimer['status'],
+    ...(value.endsAt !== undefined ? { endsAt: value.endsAt as string } : {}), ...(value.remaining !== undefined ? { remaining: value.remaining as DurationMilliseconds } : {}) }));
+}
+function parseWorkoutExecution(value: unknown, session: WorkoutSession): WorkoutResult<WorkoutExecution> {
+  if (!isRecord(value) || !isMetricInteger(value.schemaVersion) || value.schemaVersion < 1) return failure('invalidSession', 'execution');
+  if (value.schemaVersion !== 1) return failure('unsupportedSchema', 'execution.schemaVersion');
+  if (!hasOnlyKeys(value, ['schemaVersion', 'restDuration', 'timer', 'exercises']) || !isMetricInteger(value.restDuration) || value.restDuration > maxRestDuration
+    || !Array.isArray(value.exercises) || value.exercises.length !== session.exercises.length) return failure('invalidSession', 'execution');
+  const slotIds = new Set<string>(), bindings = new Set<string>(), results = session.exercises.flatMap(entry => entry.sets);
+  const reserved = new Set([session.id, ...session.exercises.map(entry => entry.id), ...session.exercises.flatMap(entry => entry.plannedSets.map(set => set.id))]);
+  const exercises: WorkoutExecution['exercises'][number][] = [];
+  for (let index = 0; index < session.exercises.length; index++) {
+    const original = session.exercises[index], entry = value.exercises[index];
+    if (!isRecord(entry) || !hasOnlyKeys(entry, ['exerciseInstanceId', 'sets']) || entry.exerciseInstanceId !== original.id || !Array.isArray(entry.sets)
+      || entry.sets.length < original.plannedSets.length) return failure('invalidSession', 'execution.exercises');
+    if (entry.sets.length > workoutLimits.sets * 2) return failure('limitExceeded', 'execution.sets');
+    const planned = new Set<string>(), slots: ExecutionSet[] = [];
+    for (let order = 0; order < entry.sets.length; order++) {
+      const set = entry.sets[order];
+      if (!isRecord(set) || !hasOnlyKeys(set, ['id', 'order', 'source', 'status', 'resultSetId', 'skippedAt']) || !isWorkoutId(set.id) || slotIds.has(set.id) || set.order !== order
+        || !['planned', 'extra'].includes(set.source as string) || !['pending', 'completed', 'skipped'].includes(set.status as string)) return failure('invalidSession', 'execution.sets');
+      slotIds.add(set.id);
+      if (set.source === 'planned') {
+        const target = original.plannedSets.find(item => item.id === set.id); if (!target || target.order !== order) return failure('invalidSession', 'execution.plan');
+        planned.add(set.id);
+      } else if (reserved.has(set.id) || (order < original.plannedSets.length) || results.some(item => item.id === set.id) && !original.sets.some(item => item.id === set.id)) return failure('invalidSession', 'execution.extra');
+      if (set.source === 'extra' && results.some(item => item.id === set.id) && (set.status !== 'completed' || set.resultSetId !== set.id)) return failure('invalidSession', 'execution.extraResult');
+      if (set.status === 'completed') {
+        if (!isWorkoutId(set.resultSetId) || bindings.has(set.resultSetId) || !original.sets.some(item => item.id === set.resultSetId) || set.skippedAt !== undefined
+          || set.source === 'extra' && set.resultSetId !== set.id) return failure('invalidSession', 'execution.result');
+        bindings.add(set.resultSetId);
+      } else if (set.resultSetId !== undefined || set.status === 'pending' && set.skippedAt !== undefined) return failure('invalidSession', 'execution.result');
+      if (set.status === 'skipped' && (!isWorkoutTimestamp(set.skippedAt) || set.skippedAt < session.startedAt || (session.completedAt ?? session.cancelledAt) !== undefined && set.skippedAt > (session.completedAt ?? session.cancelledAt)!)) return failure('invalidTimestamp', 'execution.skippedAt');
+      slots.push({ id: set.id, order, source: set.source as ExecutionSet['source'], status: set.status as ExecutionSet['status'],
+        ...(set.resultSetId !== undefined ? { resultSetId: set.resultSetId as string } : {}), ...(set.skippedAt !== undefined ? { skippedAt: set.skippedAt as string } : {}) });
+    }
+    if (planned.size !== original.plannedSets.length || session.status === 'completed' && slots.some(set => set.status === 'pending')) return failure('invalidSession', 'execution.pendingSets');
+    exercises.push({ exerciseInstanceId: original.id, sets: slots });
+  }
+  if (bindings.size !== results.length) return failure('invalidSession', 'execution.unlinkedResults');
+  let timer: RestTimer | null = null;
+  if (value.timer !== null) {
+    const parsed = parseRestTimer(value.timer); if (!parsed.ok) return parsed;
+    const source = results.find(set => set.id === parsed.value.id);
+    if (!source || parsed.value.startedAt < session.startedAt || source.completedAt !== undefined && parsed.value.startedAt < source.completedAt
+      || (session.completedAt ?? session.cancelledAt) !== undefined && parsed.value.updatedAt > (session.completedAt ?? session.cancelledAt)! || session.status !== 'inProgress' && ['running', 'paused'].includes(parsed.value.status)) return failure('invalidSession', 'execution.timer');
+    timer = parsed.value;
+  }
+  return success(immutable({ schemaVersion: 1, restDuration: value.restDuration as DurationMilliseconds, timer, exercises }));
 }

@@ -46,6 +46,12 @@ snapshot. These two extra snapshot fields preserve the original plan and trackin
 contract without duplicating mutable exercise names, equipment, artwork or muscle
 metadata. Starting a session never copies target measurements into actual sets.
 
+TASK 26.1 adds an optional versioned `WorkoutSession.execution` extension for planned
+and extra slot states, result links and one rest-timer snapshot. The original actual
+set array remains the authoritative measurement history. See
+[Active workout foundation](ACTIVE_WORKOUT.md) for commands, single-active guards,
+idempotent starts, legacy adoption and recovery. No catalog metadata is changed.
+
 `CompletedSet`: `id`, `order`, optional `reps`, `weight`, `duration`, `distance`,
 `completedAt`. Required measurements depend on the exercise's snapshotted tracking
 mode, not the translated display name.
@@ -269,3 +275,16 @@ all models, canonical references, integer units, optional weights, ordering,
 immutable snapshots, lifecycle/history, CRUD, stale/concurrent editors, schema
 handling, corruption, interruption before/after commit and recovery inspection.
 The normal project suites and orange-economy simulation remain separate regressions.
+
+TASK 26.1 adds `npm run test:active-workout`. New application starts are serialized
+with a single in-progress-session guard. Old stored sessions remain readable; multiple
+legacy active attempts produce an explicit conflict on resume, without data deletion.
+
+## TASK 26.2 presentation boundary
+
+The [Active Workout UI](ACTIVE_WORKOUT_UI.md) uses the existing execution service.
+New sessions store an optional immutable workout `name` snapshot, and managed
+cancellation stores optional `cancelledAt` for stable elapsed-time summaries. Old
+schema-v1 sessions without either field remain valid. Explicitly confirmed partial
+completion marks remaining slots skipped and finishes in one atomic commit;
+unconfirmed/default completion still rejects pending slots.

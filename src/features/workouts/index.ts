@@ -5,6 +5,10 @@ export type { ExerciseCatalogRepository, ExerciseCatalogQuery } from './applicat
 export { createLocalExerciseCatalog } from './application/LocalExerciseCatalog';
 export * from './domain/workout';
 export * from './domain/workoutOperations';
+export * from './domain/workoutExecution';
+export * from './domain/restTimer';
+export { createActiveWorkoutController } from './application/ActiveWorkoutController';
+export type { ActiveWorkoutController, ActiveWorkoutSnapshot, CancellationRequest } from './application/ActiveWorkoutController';
 export { createWorkoutService } from './application/WorkoutService';
 export type { WorkoutService } from './application/WorkoutService';
 export { decodeWorkoutState, initialWorkoutState, workoutSchemaVersion, workoutUnits } from './application/WorkoutRepository';

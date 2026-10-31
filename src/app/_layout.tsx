@@ -1,6 +1,7 @@
 import { RewardFeedbackProvider } from '../application/rewards/RewardFeedbackProvider';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { ActiveWorkoutRuntime } from '../application/workouts/ActiveWorkoutRuntime';
 
 import { useMessages } from '../shared/i18n/useMessages';
 import { tokens } from '../shared/theme/tokens';
@@ -14,6 +15,7 @@ export default function RootLayout() {
 
   return (
     <RewardFeedbackProvider>
+      <ActiveWorkoutRuntime>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -34,6 +36,7 @@ export default function RootLayout() {
           <Stack.Screen name="design-system" options={{ title: messages.navigation.designSystem }} />
         </Stack.Protected>
       </Stack>
+      </ActiveWorkoutRuntime>
     </RewardFeedbackProvider>
   );
 }

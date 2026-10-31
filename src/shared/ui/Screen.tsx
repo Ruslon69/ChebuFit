@@ -1,5 +1,5 @@
-import type { PropsWithChildren } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { PropsWithChildren, Ref } from 'react';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { tokens } from '../theme/tokens';
@@ -9,15 +9,17 @@ type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
   keyboardAware?: boolean;
   automaticallyAdjustKeyboardInsets?: boolean;
+  scrollRef?: Ref<ScrollViewInstance>;
   contentContainerStyle?: StyleProp<ViewStyle>;
   testID?: string;
 }>;
 
-export function Screen({ children, edges, scroll = false, keyboardAware = false, automaticallyAdjustKeyboardInsets = keyboardAware, contentContainerStyle, testID }: ScreenProps) {
+export function Screen({ children, edges, scroll = false, keyboardAware = false, automaticallyAdjustKeyboardInsets = keyboardAware, scrollRef, contentContainerStyle, testID }: ScreenProps) {
   return (
     <SafeAreaView edges={edges} style={styles.screen} testID={testID}>
       {scroll ? (
         <ScrollView
+          ref={scrollRef}
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustKeyboardInsets={automaticallyAdjustKeyboardInsets}
           keyboardDismissMode={keyboardAware ? 'interactive' : 'none'}

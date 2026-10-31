@@ -1,6 +1,7 @@
 import { cancelWorkoutSession, finishWorkoutSession, startWorkoutSession, validateTemplateExercises, type WorkoutExerciseLookup } from '../domain/workoutOperations';
 import { failure, immutable, isWorkoutId, parseWorkoutSession, parseWorkoutTemplate, success, type WorkoutResult, type WorkoutSession, type WorkoutTemplate } from '../domain/workout';
 import { initialWorkoutState, type WorkoutRepository, type WorkoutStateV1 } from './WorkoutRepository';
+import { applyActiveWorkoutCommand, initializeWorkoutExecution, parseActiveWorkoutCommand, type ActiveWorkoutCommand } from '../domain/workoutExecution';
 
 type Scope = { tail: Promise<void>; listeners: Set<() => void> };
 const scopes = new Map<string, Scope>();
@@ -36,12 +37,13 @@ export function createWorkoutService(repository: WorkoutRepository, catalog: Wor
     }
     return success(session);
   };
-  const transition = (id: string, action: (session: WorkoutSession) => WorkoutResult<WorkoutSession>): Promise<WorkoutResult<WorkoutSession>> => {
+  const transition = (id: string, action: (session: WorkoutSession) => WorkoutResult<WorkoutSession>, type: 'complete' | 'cancel'): Promise<WorkoutResult<WorkoutSession>> => {
     if (!isWorkoutId(id)) return Promise.resolve(failure('invalidId'));
     return serial(async () => {
       const state = await read(); if (!state.ok) return state;
       const original = state.value.sessions.find(item => item.id === id); if (!original) return failure('notFound');
-      const next = action(original); if (!next.ok) return next;
+      if (original.execution && type === 'cancel') return failure('invalidTransition', 'confirmationRequired');
+      const next = original.execution ? applyActiveWorkoutCommand(original, { type: 'complete' }, options.now()) : action(original); if (!next.ok) return next;
       return commit(state.value, { ...state.value, sessions: state.value.sessions.map(item => item.id === id ? next.value : item) }, next.value);
     });
   };
@@ -92,6 +94,7 @@ export function createWorkoutService(repository: WorkoutRepository, catalog: Wor
       return serial(async () => {
         const state = await read(); if (!state.ok) return state;
         if (idUsed(state.value, parsed.value.id)) return failure('duplicateId');
+        if (parsed.value.status === 'inProgress' && state.value.sessions.some(item => item.status === 'inProgress')) return failure('conflict', 'activeSession');
         return commit(state.value, { ...state.value, sessions: [...state.value.sessions, parsed.value] }, parsed.value);
       });
     },
@@ -99,12 +102,13 @@ export function createWorkoutService(repository: WorkoutRepository, catalog: Wor
       const before = parseWorkoutSession(previous), after = parseWorkoutSession(next);
       if (!before.ok) return Promise.resolve(before); if (!after.ok) return Promise.resolve(after);
       if (before.value.status !== 'inProgress') return Promise.resolve(failure('invalidTransition'));
-      if (before.value.id !== after.value.id || before.value.startedAt !== after.value.startedAt || before.value.templateId !== after.value.templateId) return Promise.resolve(failure('conflict'));
+      if (before.value.id !== after.value.id || before.value.name !== after.value.name || before.value.startedAt !== after.value.startedAt || before.value.templateId !== after.value.templateId) return Promise.resolve(failure('conflict'));
       const referenced = sessionReferences(after.value, before.value); if (!referenced.ok) return Promise.resolve(referenced);
       return serial(async () => {
         const state = await read(); if (!state.ok) return state;
         const current = state.value.sessions.find(item => item.id === before.value.id); if (!current) return failure('notFound');
         if (!same(current, before.value)) return failure('conflict');
+        if (current.execution && !same(current, after.value)) return failure('invalidTransition', 'managedExecution');
         return commit(state.value, { ...state.value, sessions: state.value.sessions.map(item => item.id === after.value.id ? after.value : item) }, after.value);
       });
     },
@@ -114,14 +118,63 @@ export function createWorkoutService(repository: WorkoutRepository, catalog: Wor
         const state = await read(); if (!state.ok) return state;
         const template = templateId === undefined ? undefined : state.value.templates.find(item => item.id === templateId);
         if (templateId !== undefined && !template) return failure('notFound');
+        if (state.value.sessions.some(item => item.status === 'inProgress')) return failure('conflict', 'activeSession');
         const session = startWorkoutSession({ id: options.nextId(), startedAt: options.now(), template, exerciseIds: template?.exercises.map(() => options.nextId()) ?? [] }, catalog);
         if (!session.ok) return session;
         if (idUsed(state.value, session.value.id)) return failure('duplicateId');
         return commit(state.value, { ...state.value, sessions: [...state.value.sessions, session.value] }, session.value);
       });
     },
-    completeSession: (id: string) => transition(id, session => finishWorkoutSession(session, options.now())),
-    cancelSession: (id: string) => transition(id, cancelWorkoutSession),
+    completeSession: (id: string) => transition(id, session => finishWorkoutSession(session, options.now()), 'complete'),
+    cancelSession: (id: string) => transition(id, cancelWorkoutSession, 'cancel'),
+    /** A stable request ID is also the session ID, including retries after restart. */
+    startActiveWorkout(templateId: string, requestId: string): Promise<WorkoutResult<WorkoutSession>> {
+      if (!isWorkoutId(templateId) || !isWorkoutId(requestId)) return Promise.resolve(failure('invalidId'));
+      return serial(async () => {
+        const state = await read(); if (!state.ok) return state;
+        const replay = state.value.sessions.find(item => item.id === requestId);
+        if (replay) {
+          if (replay.templateId !== templateId) return failure('conflict', 'startRequest');
+          if (replay.status !== 'inProgress' || replay.execution) return success(replay);
+          if (state.value.sessions.filter(item => item.status === 'inProgress').length !== 1) return failure('conflict', 'multipleActiveSessions');
+          const adopted = initializeWorkoutExecution(replay); if (!adopted.ok) return adopted;
+          return commit(state.value, { ...state.value, sessions: state.value.sessions.map(item => item.id === replay.id ? adopted.value : item) }, adopted.value);
+        }
+        if (idUsed(state.value, requestId)) return failure('duplicateId');
+        if (state.value.sessions.some(item => item.status === 'inProgress')) return failure('conflict', 'activeSession');
+        const template = state.value.templates.find(item => item.id === templateId); if (!template) return failure('notFound');
+        if (!template.exercises.length) return failure('invalidTemplate', 'emptyWorkout');
+        const started = startWorkoutSession({ id: requestId, startedAt: options.now(), template, exerciseIds: template.exercises.map(() => options.nextId()) }, catalog); if (!started.ok) return started;
+        const session = initializeWorkoutExecution({ ...started.value, name: template.name }); if (!session.ok) return session;
+        return commit(state.value, { ...state.value, sessions: [...state.value.sessions, session.value] }, session.value);
+      });
+    },
+    resumeActiveWorkout(): Promise<WorkoutResult<WorkoutSession | null>> {
+      return serial(async () => {
+        const state = await read(); if (!state.ok) return state;
+        const active = state.value.sessions.filter(item => item.status === 'inProgress');
+        if (active.length > 1) return failure('conflict', 'multipleActiveSessions');
+        if (!active.length) return success(null);
+        if (active[0].execution) return success(active[0]);
+        const session = initializeWorkoutExecution(active[0]); if (!session.ok) return session;
+        return commit(state.value, { ...state.value, sessions: state.value.sessions.map(item => item.id === session.value.id ? session.value : item) }, session.value);
+      });
+    },
+    executeActiveWorkout(previous: WorkoutSession, input: ActiveWorkoutCommand, at: string): Promise<WorkoutResult<WorkoutSession>> {
+      const before = parseWorkoutSession(previous), command = parseActiveWorkoutCommand(input);
+      if (!before.ok) return Promise.resolve(before); if (!command.ok) return Promise.resolve(command);
+      return serial(async () => {
+        const state = await read(); if (!state.ok) return state;
+        const current = state.value.sessions.find(item => item.id === before.value.id); if (!current) return failure('notFound');
+        if (current.status === 'inProgress' && state.value.sessions.filter(item => item.status === 'inProgress').length !== 1) return failure('conflict', 'multipleActiveSessions');
+        const next = applyActiveWorkoutCommand(current, command.value, at);
+        // Replays that already match durable state are safe without another commit/timer.
+        if (next.ok && same(next.value, current)) return success(current);
+        if (!same(current, before.value)) return failure('conflict', 'sessionSnapshot');
+        if (!next.ok) return next;
+        return commit(state.value, { ...state.value, sessions: state.value.sessions.map(item => item.id === current.id ? next.value : item) }, next.value);
+      });
+    },
     loadSession(id: string): Promise<WorkoutResult<WorkoutSession | null>> {
       if (!isWorkoutId(id)) return Promise.resolve(failure('invalidId'));
       return serial(async () => { const state = await read(); return state.ok ? success(state.value.sessions.find(item => item.id === id) ?? null) : state; });

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
-import { workoutService } from '../../../application/workouts/workouts';
+import { activeWorkoutUI, workoutService } from '../../../application/workouts/workouts';
+import { useWorkoutClock } from '../../../application/workouts/ActiveWorkoutRuntime';
 import { mascotAssets } from '../../../shared/assets/mascot';
 import { tokens as t } from '../../../shared/theme/tokens';
 import { AppText } from '../../../shared/ui/AppText';
@@ -14,10 +15,19 @@ import { createWorkoutTemplateListController } from '../application/WorkoutTempl
 import type { WorkoutTemplate } from '../domain/workout';
 import { exerciseCount, formatTemplateDate } from '../model/workoutBuilder';
 import { WorkoutConfirmation, WorkoutError } from './WorkoutFeedback';
+import { ActiveWorkoutFailure } from './ActiveWorkoutFailure';
+import { elapsedWorkoutTime, formatWorkoutClock } from '../model/activeWorkoutPresentation';
 export function WorkoutsScreen() {
   const router = useRouter(), controller = useMemo(() => createWorkoutTemplateListController(workoutService), []);
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const [deleting, setDeleting] = useState<WorkoutTemplate | null>(null);
+  const active = useSyncExternalStore(activeWorkoutUI.subscribe, activeWorkoutUI.getSnapshot), now = useWorkoutClock();
+  const [resumeOffer, setResumeOffer] = useState(false), [reload, setReload] = useState(false);
+  const activeSession = active.active.session?.status === 'inProgress' ? active.active.session : null;
+  const activeBusy = active.actionBusy || active.active.busy;
+  const startDisabled = active.phase !== 'ready' || activeBusy || active.active.blocked || !!active.active.pendingAction;
+  const openActive = () => router.push('/active-workout');
+  const start = async (id: string) => { const result = await activeWorkoutUI.startTemplate(id); if (result.ok) { if (result.value.started) openActive(); else setResumeOffer(true); } };
   useFocusEffect(useCallback(() => { void controller.load(); }, [controller]));
   useEffect(() => workoutService.subscribe(() => { void controller.load(); }), [controller]);
   const create = () => router.push('/workout-builder');
@@ -27,6 +37,8 @@ export function WorkoutsScreen() {
         <AppText variant="pageTitle" maxFontSizeMultiplier={t.accessibility.headingTextScale}>Мои тренировки</AppText>
         <AppText tone="textSecondary" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>Ваши упражнения и цели — в удобном порядке.</AppText>
       </View>
+      <ActiveWorkoutFailure state={active} onRetry={() => { void (active.active.pendingAction ? activeWorkoutUI.retryPending().then(result => { if (result.ok && result.value.status === 'inProgress') openActive(); }) : activeWorkoutUI.recover(true)); }} onReload={() => setReload(true)} />
+      {activeSession && <Card><View style={styles.section} testID="workouts-active-session"><AppText variant="label" tone="primaryText">Тренировка продолжается · {formatWorkoutClock(elapsedWorkoutTime(activeSession, now))}</AppText><AppText variant="cardTitle">{activeSession.name ?? active.fallbackName ?? 'Тренировка'}</AppText><Button label="Продолжить тренировку" onPress={openActive} testID="workouts-resume" /></View></Card>}
       {!state.loading && <Button label="Создать тренировку" disabled={!!state.error || state.blocked} onPress={create} testID="workouts-create" />}
       {!!state.error && <><WorkoutError message={state.error} />{!state.blocked && <Button label="Повторить загрузку" variant="secondary" onPress={() => void controller.load()} testID="workouts-retry" />}</>}
       {state.loading ? <ActivityIndicator color={t.colors.primaryText} accessibilityLabel="Загрузка тренировок" /> : !state.error && !state.templates.length ? <Card><View style={styles.empty} testID="workouts-empty">
@@ -44,7 +56,7 @@ export function WorkoutsScreen() {
             </View><Icon name="chevron" size="small" />
           </Pressable>
           <IconButton icon="trash" label={`Удалить тренировку ${template.name}`} variant="ghost" disabled={!!state.busyId || state.blocked} onPress={() => setDeleting(template)} testID={`workout-delete-${template.id}`} />
-        </View></Card>)}</View>
+        </View><Button label="Начать тренировку" variant="secondary" disabled={startDisabled || !template.exercises.length || !!state.busyId} onPress={() => void start(template.id)} testID={`workout-start-${template.id}`} /></Card>)}</View>
       </>}
       <Pressable accessibilityRole="button" accessibilityLabel="Каталог упражнений. 60 упражнений с иллюстрациями" onPress={() => router.push('/exercises')} testID="workouts-exercises" style={({ pressed }) => pressed && styles.pressed}>
         <Card><View style={styles.link}>
@@ -55,6 +67,8 @@ export function WorkoutsScreen() {
       </Pressable>
     </Screen>
     {deleting && <WorkoutConfirmation title="Удалить тренировку?" message={`«${deleting.name}» будет удалена. История выполненных тренировок сохранится.`} action="Удалить тренировку" busy={!!state.busyId} onCancel={() => setDeleting(null)} onConfirm={() => { void controller.remove(deleting).then(() => setDeleting(null)); }} />}
+    {resumeOffer && <WorkoutConfirmation title="Тренировка уже идёт" message={`Продолжить «${activeSession?.name ?? 'Тренировка'}»? Одновременно можно выполнять одну тренировку.`} action="Продолжить тренировку" actionVariant="primary" cancelLabel="Позже" onCancel={() => setResumeOffer(false)} onConfirm={() => { setResumeOffer(false); openActive(); }} />}
+    {reload && <WorkoutConfirmation title="Обновить данные?" message="Неподтверждённое действие и незаписанный ввод будут отброшены. Сохранённые результаты загрузятся заново." action="Обновить" busy={activeBusy} onCancel={() => setReload(false)} onConfirm={() => { void activeWorkoutUI.reloadConfirmed().then(() => setReload(false)); }} />}
   </>;
 }
 const styles = StyleSheet.create({

@@ -35,7 +35,8 @@ export function decodeWorkoutState(value: unknown, mode: WorkoutMode): WorkoutRe
     ids.add(template.value.id); templates.push(template.value);
   }
   for (const item of value.sessions) {
-    const session = parseWorkoutSession(item); if (!session.ok || ids.has(session.value.id) || session.value.templateId === session.value.id) return failure('corruptData');
+    const session = parseWorkoutSession(item); if (!session.ok) return session.error === 'unsupportedSchema' ? session : failure('corruptData');
+    if (ids.has(session.value.id) || session.value.templateId === session.value.id) return failure('corruptData');
     ids.add(session.value.id); sessions.push(session.value);
   }
   if (value.revision === 0 && (templates.length || sessions.length || value.deletedTemplateIds.length)) return failure('corruptData');
