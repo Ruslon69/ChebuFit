@@ -17,6 +17,18 @@ export const builtinExercises: readonly Exercise[] = [
         "tips": [
           "Не отбивайте гриф от груди."
         ]
+      },
+      "en": {
+        "name": "Barbell Bench Press",
+        "instructions": [
+          "Lie on the bench, plant your feet and draw your shoulder blades together.",
+          "Grip the bar just wider than shoulder width and lift it off the rack.",
+          "Lower the bar slowly towards your lower chest, keeping your forearms under it.",
+          "Press up with your feet planted and shoulder blades in place."
+        ],
+        "tips": [
+          "Do not bounce the bar off your chest."
+        ]
       }
     },
     "aliases": [
@@ -52,6 +64,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Опустите гантели по сторонам груди в комфортной амплитуде.",
           "Выжмите их вверх, удерживая кисти над предплечьями."
         ]
+      },
+      "en": {
+        "name": "Dumbbell Bench Press",
+        "instructions": [
+          "Lie on the bench with the dumbbells above your chest.",
+          "Plant your feet and draw your shoulder blades together.",
+          "Lower the dumbbells to either side of your chest as far as comfortable.",
+          "Press up, keeping your wrists over your forearms."
+        ]
       }
     },
     "aliases": [
@@ -84,6 +105,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Поднимите гантели к плечам, затем выведите над грудью.",
           "Плавно опустите гантели, не разводя локти строго в стороны.",
           "Выжмите гантели вверх, сохраняя устойчивое положение корпуса."
+        ]
+      },
+      "en": {
+        "name": "Incline Dumbbell Press",
+        "instructions": [
+          "Sit on a slightly inclined bench with your back against the pad.",
+          "Bring the dumbbells to your shoulders, then above your chest.",
+          "Lower them slowly without flaring your elbows straight out.",
+          "Keep your torso steady as you press up."
         ]
       }
     },
@@ -118,6 +148,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Плавно опустите гриф к верхней части груди, сохраняя опору лопаток.",
           "Выжмите штангу вверх без отрыва таза от скамьи."
         ]
+      },
+      "en": {
+        "name": "Incline Barbell Bench Press",
+        "instructions": [
+          "Set a slight incline and rest your back firmly against the pad.",
+          "Unrack the bar with a grip just wider than your shoulders.",
+          "Lower the bar slowly to your upper chest, keeping your shoulder blades supported.",
+          "Press up without lifting your hips off the bench."
+        ]
       }
     },
     "aliases": [
@@ -150,6 +189,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Займите устойчивую стойку и слегка согните локти.",
           "Сведите руки перед грудью по плавной дуге.",
           "Верните рукояти назад, сохраняя угол в локтях и контроль движения."
+        ]
+      },
+      "en": {
+        "name": "Cable Chest Fly",
+        "instructions": [
+          "Hold the cable handles at about shoulder height and step forwards.",
+          "Take a stable stance with your elbows slightly bent.",
+          "Bring your hands together in a smooth arc in front of your chest.",
+          "Return slowly, keeping the bend in your elbows constant."
         ]
       }
     },
@@ -186,6 +234,18 @@ export const builtinExercises: readonly Exercise[] = [
         "tips": [
           "Не превращайте движение в жим."
         ]
+      },
+      "en": {
+        "name": "Dumbbell Chest Fly",
+        "instructions": [
+          "Lie on a bench with the dumbbells above your chest.",
+          "Bend your elbows slightly and hold that angle.",
+          "Open your arms in an arc until you feel a comfortable stretch across your chest.",
+          "Reverse the arc without knocking the dumbbells together."
+        ],
+        "tips": [
+          "Keep the fly distinct from a press."
+        ]
       }
     },
     "aliases": [
@@ -217,6 +277,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Опуститесь, сгибая локти по диагонали назад.",
           "Приблизьте грудь к полу в доступной амплитуде.",
           "Оттолкнитесь от пола, сохраняя корпус собранным."
+        ]
+      },
+      "en": {
+        "name": "Push-Up",
+        "instructions": [
+          "Place your hands just wider than your shoulders and form a straight line with your body.",
+          "Lower yourself with your elbows angled diagonally back.",
+          "Bring your chest towards the floor as far as comfortable.",
+          "Push the floor away, keeping your core engaged."
         ]
       }
     },
@@ -255,6 +324,18 @@ export const builtinExercises: readonly Exercise[] = [
         "tips": [
           "Выбирайте глубину, при которой сохраняется контроль плеч."
         ]
+      },
+      "en": {
+        "name": "Chest Dip",
+        "instructions": [
+          "Support yourself on the parallel bars with straight arms and stable shoulders.",
+          "Lean slightly forwards and bend your elbows.",
+          "Lower yourself to a comfortable depth without swinging.",
+          "Press back up to a stable position."
+        ],
+        "tips": [
+          "Choose a depth where you can control your shoulders."
+        ]
       }
     },
     "aliases": [
@@ -287,6 +368,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Подтянитесь, направляя локти вниз и приближая верх груди к перекладине.",
           "Плавно опуститесь в исходное положение без раскачивания."
         ]
+      },
+      "en": {
+        "name": "Pull-Up",
+        "instructions": [
+          "Grip the bar just wider than your shoulders.",
+          "Brace your core and start by drawing your shoulders down.",
+          "Drive your elbows down as you pull your upper chest towards the bar.",
+          "Lower yourself slowly without swinging."
+        ]
       }
     },
     "aliases": [
@@ -318,6 +408,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Сядьте устойчиво и слегка отклоните корпус назад.",
           "Подтяните рукоять к верхней части груди, направляя локти вниз.",
           "Верните рукоять вверх под контролем, не раскачивая корпус."
+        ]
+      },
+      "en": {
+        "name": "Lat Pulldown",
+        "instructions": [
+          "Adjust the thigh pad and grip the bar just wider than shoulder width.",
+          "Sit firmly and lean slightly back.",
+          "Pull the bar to your upper chest, leading your elbows down.",
+          "Let the bar rise under control without rocking your torso."
         ]
       }
     },
@@ -352,6 +451,18 @@ export const builtinExercises: readonly Exercise[] = [
         ],
         "tips": [
           "Выбирайте вес, с которым не приходится выпрямляться на каждом повторе."
+        ]
+      },
+      "en": {
+        "name": "Barbell Bent Over Row",
+        "instructions": [
+          "Hold the bar and hinge at your hips with slightly bent knees.",
+          "Keep your spine neutral and brace your core.",
+          "Draw the bar towards your lower abdomen, driving your elbows back.",
+          "Lower the bar while keeping the same torso angle."
+        ],
+        "tips": [
+          "Choose a weight that lets you hold your position throughout each rep."
         ]
       }
     },
@@ -390,6 +501,18 @@ export const builtinExercises: readonly Exercise[] = [
         "tips": [
           "Не разворачивайте корпус вслед за гантелью."
         ]
+      },
+      "en": {
+        "name": "One Arm Dumbbell Row",
+        "instructions": [
+          "Support your free hand on a bench and take a stable stance.",
+          "Let the dumbbell hang at arm’s length with your torso level.",
+          "Draw your elbow back to pull the dumbbell towards your hip.",
+          "Lower it slowly and repeat on the other side."
+        ],
+        "tips": [
+          "Keep your torso from turning with the dumbbell."
+        ]
       }
     },
     "aliases": [
@@ -423,6 +546,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Выпрямите корпус, оставив колени слегка согнутыми.",
           "Подтяните рукоять к животу, направляя локти назад.",
           "Выпрямите руки под контролем без сильного наклона вперёд."
+        ]
+      },
+      "en": {
+        "name": "Seated Cable Row",
+        "instructions": [
+          "Sit facing the cable, brace your feet and take the handle.",
+          "Sit tall with a slight bend in your knees.",
+          "Draw your elbows back to pull the handle towards your abdomen.",
+          "Straighten your arms slowly without leaning far forwards."
         ]
       }
     },
@@ -460,6 +592,18 @@ export const builtinExercises: readonly Exercise[] = [
         "tips": [
           "Для варианта со штангой используйте надёжное крепление её свободного конца."
         ]
+      },
+      "en": {
+        "name": "T-Bar Row",
+        "instructions": [
+          "Set up a T-bar machine or a secured barbell with a suitable handle.",
+          "Push your hips back and hinge forwards with a neutral spine.",
+          "Draw your elbows back as you pull the handle towards your torso.",
+          "Lower the weight smoothly without changing your torso angle."
+        ],
+        "tips": [
+          "For the barbell version, secure the free end firmly."
+        ]
       }
     },
     "aliases": [
@@ -493,6 +637,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Опустите рукоять к бёдрам движением плеч, не сгибая руки сильнее.",
           "Подконтрольно верните рукоять вверх без прогиба в пояснице."
         ]
+      },
+      "en": {
+        "name": "Straight Arm Pulldown",
+        "instructions": [
+          "Attach a handle to the high pulley and step back.",
+          "Lean slightly forwards with a small bend in your elbows.",
+          "Move from the shoulders to bring the handle towards your thighs, keeping your elbow angle steady.",
+          "Let the handle rise under control without arching your lower back."
+        ]
       }
     },
     "aliases": [
@@ -522,6 +675,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Удерживая спину нейтрально, наклоните корпус за счёт сгибания в тазу.",
           "Поднимите корпус до линии с ногами.",
           "Плавно повторите движение без переразгибания поясницы."
+        ]
+      },
+      "en": {
+        "name": "Back Extension",
+        "instructions": [
+          "Set the pad just below your hip crease and secure your feet.",
+          "Hinge forwards at your hips with a neutral spine.",
+          "Raise your torso until it lines up with your legs.",
+          "Repeat smoothly without overextending your lower back."
         ]
       }
     },
@@ -555,6 +717,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Возьмите гриф хватом сверху чуть шире плеч, снимите со стоек и удерживайте перед плечами; напрягите мышцы живота.",
           "Плавно выжмите штангу над головой, сохраняя опору спиной и тазом и не усиливая прогиб в пояснице.",
           "Подконтрольно опустите гриф перед лицом к верхней части груди в комфортной амплитуде; после подхода верните его на стойки."
+        ]
+      },
+      "en": {
+        "name": "Barbell Overhead Press",
+        "instructions": [
+          "Sit on a high-backed bench by the rack, support your upper back and plant your feet.",
+          "Use an overhand grip just wider than your shoulders. Unrack the bar in front of your shoulders and brace your core.",
+          "Press overhead with your back and hips supported, keeping your lower back from arching further.",
+          "Lower the bar in front of your face towards your upper chest as far as comfortable. Rack it after the set."
         ]
       }
     },
@@ -595,6 +766,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Выжмите гантели вверх без сильного прогиба в пояснице.",
           "Плавно опустите их к исходному положению."
         ]
+      },
+      "en": {
+        "name": "Seated Dumbbell Shoulder Press",
+        "instructions": [
+          "Sit on a high-backed bench with your feet on the floor.",
+          "Bring the dumbbells to your shoulders with your forearms nearly vertical.",
+          "Press up without arching your lower back excessively.",
+          "Lower the dumbbells slowly to the starting position."
+        ]
       }
     },
     "aliases": [
@@ -628,6 +808,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Начните жим вверх, плавно разворачивая ладони вперёд.",
           "Выпрямите руки над головой, не отрывая корпус от опоры.",
           "Опустите гантели и верните ладони к себе обратным движением."
+        ]
+      },
+      "en": {
+        "name": "Arnold Press",
+        "instructions": [
+          "Sit with your back supported and hold the dumbbells in front of your shoulders, palms facing you.",
+          "Start pressing up as you gradually turn your palms forwards.",
+          "Straighten your arms overhead with your back against the pad.",
+          "Lower the weights, reversing the turn until your palms face you."
         ]
       }
     },
@@ -663,6 +852,18 @@ export const builtinExercises: readonly Exercise[] = [
         ],
         "tips": [
           "Ведите движение локтями и не пожимайте плечами."
+        ]
+      },
+      "en": {
+        "name": "Dumbbell Lateral Raise",
+        "instructions": [
+          "Sit with your feet planted and dumbbells at your sides, palms facing in.",
+          "Sit tall and keep a slight bend in your elbows throughout.",
+          "Raise your arms out to about shoulder height, keeping your shoulders away from your ears.",
+          "Lower the dumbbells under control without rocking."
+        ],
+        "tips": [
+          "Lead with your elbows and avoid shrugging."
         ]
       }
     },
@@ -700,6 +901,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Поднимите руки перед собой примерно до уровня плеч.",
           "Плавно опустите гантели, не раскачиваясь."
         ]
+      },
+      "en": {
+        "name": "Dumbbell Front Raise",
+        "instructions": [
+          "Stand steadily with dumbbells in front of your thighs.",
+          "Bend your elbows slightly and hold your torso still.",
+          "Raise your arms forwards to about shoulder height.",
+          "Lower the dumbbells smoothly without swinging."
+        ]
       }
     },
     "aliases": [
@@ -729,6 +939,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Опустите гантели перед собой, сохраняя нейтральную спину.",
           "Разведите слегка согнутые руки в стороны.",
           "Верните гантели вниз, не меняя наклон корпуса."
+        ]
+      },
+      "en": {
+        "name": "Dumbbell Reverse Fly",
+        "instructions": [
+          "Hinge at your hips and bend your knees slightly.",
+          "Let the dumbbells hang in front of you with your spine neutral.",
+          "Raise your arms out to the sides with a slight bend in your elbows.",
+          "Lower the weights without changing your torso angle."
         ]
       }
     },
@@ -766,6 +985,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Потяните канат к лицу, разводя кисти и локти в стороны.",
           "Плавно выпрямите руки, сохраняя корпус неподвижным."
         ]
+      },
+      "en": {
+        "name": "Face Pull",
+        "instructions": [
+          "Attach a rope at about face height and step away from the pulley.",
+          "Take a stable stance with your arms extended in front of you.",
+          "Pull the rope towards your face, spreading your hands and elbows apart.",
+          "Straighten your arms slowly, keeping your torso still."
+        ]
       }
     },
     "aliases": [
@@ -799,6 +1027,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Поднимите плечи вверх без вращения и движения головы.",
           "Подконтрольно опустите плечи в исходное положение."
         ]
+      },
+      "en": {
+        "name": "Shrug",
+        "instructions": [
+          "Stand tall with dumbbells at your sides.",
+          "Keep your arms straight and look ahead.",
+          "Lift your shoulders straight up without rolling them or moving your head.",
+          "Lower your shoulders under control."
+        ]
       }
     },
     "aliases": [
@@ -828,6 +1065,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Расположите локти рядом с корпусом.",
           "Согните руки, поднимая штангу без отклонения корпуса назад.",
           "Плавно опустите гриф, сохраняя положение локтей."
+        ]
+      },
+      "en": {
+        "name": "Barbell Curl",
+        "instructions": [
+          "Take an underhand grip on the bar and stand steadily.",
+          "Keep your elbows close to your sides.",
+          "Curl the bar up without leaning back.",
+          "Lower it slowly with your elbows in place."
         ]
       }
     },
@@ -860,6 +1106,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Согните руки, поднимая гантели к плечам.",
           "Опустите гантели под контролем без раскачивания."
         ]
+      },
+      "en": {
+        "name": "Dumbbell Curl",
+        "instructions": [
+          "Stand with the dumbbells at your sides and palms facing forwards.",
+          "Keep your elbows close and your shoulders down.",
+          "Bend your elbows to bring the dumbbells towards your shoulders.",
+          "Lower the weights under control without swinging."
+        ]
       }
     },
     "aliases": [
@@ -890,6 +1145,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Сохраняйте локти рядом с боками.",
           "Согните руки, не разворачивая кисти.",
           "Плавно опустите гантели в исходное положение."
+        ]
+      },
+      "en": {
+        "name": "Hammer Curl",
+        "instructions": [
+          "Stand tall holding the dumbbells with your palms facing in.",
+          "Keep your elbows by your sides.",
+          "Curl the dumbbells without turning your wrists.",
+          "Lower them slowly to the starting position."
         ]
       }
     },
@@ -923,6 +1187,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Согните локти, сохраняя плечи на опоре.",
           "Плавно опустите гриф без резкого выпрямления локтей."
         ]
+      },
+      "en": {
+        "name": "Preacher Curl",
+        "instructions": [
+          "Adjust the preacher bench and rest your upper arms on the pad.",
+          "Take a comfortable grip on a straight or EZ bar.",
+          "Curl the bar with your upper arms supported.",
+          "Lower the bar slowly without snapping your elbows straight."
+        ]
       }
     },
     "aliases": [
@@ -954,6 +1227,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Согните руки, не подавая плечи вперёд.",
           "Медленно верните рукоять вниз, сохраняя натяжение троса."
         ]
+      },
+      "en": {
+        "name": "Cable Biceps Curl",
+        "instructions": [
+          "Attach a handle to the low pulley and stand facing it.",
+          "Grip the handle with palms up and elbows at your sides.",
+          "Curl the handle without letting your shoulders move forwards.",
+          "Lower the handle slowly, keeping tension on the cable."
+        ]
       }
     },
     "aliases": [
@@ -983,6 +1265,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Прижмите локти к бокам, согнув руки перед собой.",
           "Разогните локти и опустите рукоять вниз.",
           "Плавно согните руки обратно, не двигая плечами."
+        ]
+      },
+      "en": {
+        "name": "Cable Triceps Pushdown",
+        "instructions": [
+          "Attach a handle to the high pulley and take a stable stance.",
+          "Keep your elbows at your sides with your arms bent in front of you.",
+          "Straighten your elbows to push the handle down.",
+          "Bend your elbows slowly, keeping your upper arms still."
         ]
       }
     },
@@ -1016,6 +1307,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Разогните руки за счёт движения в локтях.",
           "Повторите подконтрольно, не меняя положение корпуса."
         ]
+      },
+      "en": {
+        "name": "Lying Triceps Extension",
+        "instructions": [
+          "Lie on a bench with a straight or EZ bar above your shoulders.",
+          "Keeping your upper arms steady, bend your elbows to lower the bar behind your head.",
+          "Straighten your arms by extending your elbows.",
+          "Repeat under control, keeping your torso still."
+        ]
       }
     },
     "aliases": [
@@ -1047,6 +1347,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Соберите корпус и направьте локти вверх.",
           "Согните локти, опуская гантель за голову в комфортной амплитуде.",
           "Выпрямите руки, сохраняя плечи по возможности неподвижными."
+        ]
+      },
+      "en": {
+        "name": "Overhead Dumbbell Triceps Extension",
+        "instructions": [
+          "Hold one dumbbell overhead with both hands.",
+          "Brace your core and point your elbows up.",
+          "Bend your elbows to lower the dumbbell behind your head as far as comfortable.",
+          "Extend your arms, keeping your upper arms as still as possible."
         ]
       }
     },
@@ -1083,6 +1392,18 @@ export const builtinExercises: readonly Exercise[] = [
         "tips": [
           "Не сужайте хват настолько, что кисти теряют устойчивое положение."
         ]
+      },
+      "en": {
+        "name": "Close Grip Bench Press",
+        "instructions": [
+          "Lie on the bench, plant your feet and draw your shoulder blades together.",
+          "Grip the bar at about shoulder width and unrack it.",
+          "Lower the bar towards your lower chest, keeping your elbows close to your sides.",
+          "Press the bar up with your hips on the bench."
+        ],
+        "tips": [
+          "Avoid a grip so narrow that your wrists become unstable."
+        ]
       }
     },
     "aliases": [
@@ -1117,6 +1438,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Разогните локти, удерживая плечи на месте.",
           "Плавно согните руки и верните канат за голову."
         ]
+      },
+      "en": {
+        "name": "Overhead Cable Triceps Extension",
+        "instructions": [
+          "Attach a rope to the pulley and face away from it.",
+          "Raise your arms overhead, step forwards and find a steady stance.",
+          "Straighten your elbows with your upper arms in place.",
+          "Slowly bend your elbows to bring the rope behind your head."
+        ]
       }
     },
     "aliases": [
@@ -1145,6 +1475,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Поставьте стопы в удобную устойчивую стойку и соберите корпус.",
           "Согните колени и тазобедренные суставы, опускаясь на контролируемую глубину.",
           "Встаньте, опираясь на всю стопу и сохраняя направление коленей по линии носков."
+        ]
+      },
+      "en": {
+        "name": "Barbell Back Squat",
+        "instructions": [
+          "Rest the bar across your upper back and lift it off the rack.",
+          "Find a comfortable, stable stance and brace your core.",
+          "Bend your knees and hips to lower yourself as far as you can control.",
+          "Stand up through your whole foot, keeping your knees in line with your toes."
         ]
       }
     },
@@ -1184,6 +1523,18 @@ export const builtinExercises: readonly Exercise[] = [
         "tips": [
           "Выберите хват, который позволяет устойчиво держать гриф на плечах."
         ]
+      },
+      "en": {
+        "name": "Barbell Front Squat",
+        "instructions": [
+          "Set up the bar on the rack and rest it across the front of your shoulders.",
+          "Unrack it, step back and position your feet firmly.",
+          "Squat with your knees tracking over your feet and your elbows raised.",
+          "Push through your whole foot to stand, keeping the bar steady."
+        ],
+        "tips": [
+          "Choose a grip that keeps the bar stable on your shoulders."
+        ]
       }
     },
     "aliases": [
@@ -1218,6 +1569,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Опустите платформу до глубины, на которой таз остаётся прижатым.",
           "Выжмите платформу, не выпрямляя колени резким толчком."
         ]
+      },
+      "en": {
+        "name": "Leg Press",
+        "instructions": [
+          "Adjust the seat and place your feet about shoulder-width apart on the platform.",
+          "Release the stops with your hips and back supported.",
+          "Lower the platform only as far as your hips stay against the seat.",
+          "Press the platform away without snapping your knees straight."
+        ]
       }
     },
     "aliases": [
@@ -1249,6 +1609,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Разогните ноги плавным движением.",
           "Опустите валик под контролем, не бросая вес."
         ]
+      },
+      "en": {
+        "name": "Leg Extension",
+        "instructions": [
+          "Adjust the backrest and roller to align your knees with the machine’s pivot.",
+          "Rest your back against the pad and hold the handles.",
+          "Extend your legs smoothly.",
+          "Lower the roller under control without dropping the weight."
+        ]
       }
     },
     "aliases": [
@@ -1277,6 +1646,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Сделайте шаг вперёд и согните обе ноги до комфортной глубины.",
           "Сохраните опору передней стопой и устойчивое положение корпуса.",
           "Оттолкнитесь передней ногой, вернитесь в стойку и смените сторону."
+        ]
+      },
+      "en": {
+        "name": "Dumbbell Lunge",
+        "instructions": [
+          "Stand tall with dumbbells at your sides.",
+          "Step forwards and bend both knees to a comfortable depth.",
+          "Keep your front foot planted and your torso steady.",
+          "Push off your front foot to stand and switch sides."
         ]
       }
     },
@@ -1309,6 +1687,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Положите заднюю стопу на скамью и найдите устойчивую дистанцию.",
           "Опуститесь вниз, сгибая переднюю ногу и сохраняя опору всей стопой.",
           "Поднимитесь усилием передней ноги и затем смените сторону."
+        ]
+      },
+      "en": {
+        "name": "Bulgarian Split Squat",
+        "instructions": [
+          "Stand with your back to a bench, holding dumbbells at your sides.",
+          "Rest your rear foot on the bench and find a stable stance.",
+          "Bend your front knee to lower yourself, keeping that foot flat.",
+          "Push up with your front leg, then switch sides."
         ]
       }
     },
@@ -1344,6 +1731,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Присядьте, направляя колени по линии стоп и сохраняя ровный корпус.",
           "Поднимитесь с опорой всей стопой, удерживая вес близко к телу."
         ]
+      },
+      "en": {
+        "name": "Goblet Squat",
+        "instructions": [
+          "Hold a dumbbell or kettlebell close to your chest.",
+          "Place your feet in a comfortable, stable stance.",
+          "Squat with your torso upright and knees in line with your feet.",
+          "Stand through your whole foot, keeping the weight close."
+        ]
       }
     },
     "aliases": [
@@ -1375,6 +1771,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Отводите таз назад, ведя гриф близко к ногам.",
           "Опускайте вес до доступного натяжения задней поверхности бедра, сохраняя нейтральную спину.",
           "Верните таз вперёд и выпрямитесь без отклонения корпуса назад."
+        ]
+      },
+      "en": {
+        "name": "Romanian Deadlift",
+        "instructions": [
+          "Stand with the bar in front of your thighs and a slight bend in your knees.",
+          "Move your hips back with the bar close to your legs.",
+          "Lower until you feel a comfortable stretch in your hamstrings, keeping a neutral spine.",
+          "Move your hips forwards and stand tall without leaning back."
         ]
       }
     },
@@ -1410,6 +1815,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Согните колени, подтягивая валик к ягодицам.",
           "Плавно разогните ноги, не поднимая таз."
         ]
+      },
+      "en": {
+        "name": "Lying Leg Curl",
+        "instructions": [
+          "Lie on the machine with the roller above your heels and knees in line with the pivot.",
+          "Hold the handles and keep your hips on the pad.",
+          "Bend your knees to draw the roller towards your glutes.",
+          "Extend your legs slowly without lifting your hips."
+        ]
       }
     },
     "aliases": [
@@ -1442,6 +1856,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Согните колени, направляя валик вниз и назад.",
           "Плавно верните ноги вперёд, сохраняя корпус на спинке."
         ]
+      },
+      "en": {
+        "name": "Seated Leg Curl",
+        "instructions": [
+          "Adjust the seat, align your knees with the pivot and secure the thigh pad.",
+          "Rest your lower legs on the roller and hold the handles.",
+          "Bend your knees, moving the roller down and back.",
+          "Let your legs return slowly with your back against the pad."
+        ]
       }
     },
     "aliases": [
@@ -1473,6 +1896,18 @@ export const builtinExercises: readonly Exercise[] = [
         ],
         "tips": [
           "Не отклоняйтесь назад в верхней точке; завершайте подъём стоя ровно."
+        ]
+      },
+      "en": {
+        "name": "Conventional Deadlift",
+        "instructions": [
+          "Stand with the bar over the middle of your feet.",
+          "Push your hips back, bend your knees and grip the bar outside your legs.",
+          "Brace your torso and stand up with the bar close to your legs.",
+          "Return the bar to the floor by moving your hips back, then bending your knees."
+        ],
+        "tips": [
+          "Finish standing upright without leaning back."
         ]
       }
     },
@@ -1508,6 +1943,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Поднимите таз до линии корпуса и бёдер, сохраняя рёбра собранными.",
           "Подконтрольно опустите таз, удерживая стопы на месте."
         ]
+      },
+      "en": {
+        "name": "Barbell Hip Thrust",
+        "instructions": [
+          "Support your upper back on a stable bench and place a padded barbell across your hip crease.",
+          "Position your feet so your shins are nearly vertical at the top.",
+          "Keep your ribs down and raise your hips until your torso and thighs line up.",
+          "Lower your hips under control with your feet in place."
+        ]
       }
     },
     "aliases": [
@@ -1542,6 +1986,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Поднимите таз до линии корпуса и бёдер без переразгибания поясницы.",
           "Плавно опустите таз и повторите движение."
         ]
+      },
+      "en": {
+        "name": "Glute Bridge",
+        "instructions": [
+          "Lie on your back with knees bent and feet on the floor.",
+          "Rest your arms by your sides and keep your shoulders supported.",
+          "Raise your hips until your torso and thighs line up without arching your lower back.",
+          "Lower your hips slowly and repeat."
+        ]
       }
     },
     "aliases": [
@@ -1573,6 +2026,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Отведите рабочую ногу назад, сохраняя таз направленным вперёд.",
           "Плавно верните ногу и после подхода смените сторону."
         ]
+      },
+      "en": {
+        "name": "Cable Glute Kickback",
+        "instructions": [
+          "Face the machine with the low cable cuff secured to your lower leg.",
+          "Hold the support and bend your standing knee slightly.",
+          "Move your working leg back with your hips facing forwards.",
+          "Bring your leg back slowly and change sides after the set."
+        ]
       }
     },
     "aliases": [
@@ -1602,6 +2064,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Обопритесь на спинку и возьмитесь за рукояти.",
           "Разведите бёдра в стороны, сохраняя таз на сиденье.",
           "Подконтрольно сведите ноги без удара весов."
+        ]
+      },
+      "en": {
+        "name": "Hip Abduction Machine",
+        "instructions": [
+          "Sit with the pads against your outer thighs and select a comfortable range.",
+          "Rest against the backrest and hold the handles.",
+          "Open your thighs out to the sides with your hips on the seat.",
+          "Bring your legs together slowly without letting the weights hit."
         ]
       }
     },
@@ -1636,6 +2107,18 @@ export const builtinExercises: readonly Exercise[] = [
         "tips": [
           "Не пружиньте в нижней точке."
         ]
+      },
+      "en": {
+        "name": "Standing Calf Raise",
+        "instructions": [
+          "Adjust the shoulder pads and place the balls of your feet on the platform.",
+          "Keep your knees soft and torso upright.",
+          "Lift your heels until your calves contract.",
+          "Lower your heels slowly through a comfortable range."
+        ],
+        "tips": [
+          "Avoid bouncing at the bottom."
+        ]
       }
     },
     "aliases": [
@@ -1666,6 +2149,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Поднимите пятки, сохраняя стопы устойчивыми на платформе.",
           "Медленно вернитесь вниз без пружинящих движений."
         ]
+      },
+      "en": {
+        "name": "Seated Calf Raise",
+        "instructions": [
+          "Sit with the pads above your knees and the balls of your feet on the platform.",
+          "Release the catch and slowly lower your heels.",
+          "Raise your heels with your feet firmly on the platform.",
+          "Lower slowly without bouncing."
+        ]
       }
     },
     "aliases": [
@@ -1694,6 +2186,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Скрестите руки на груди или расположите у висков без давления на голову.",
           "Поднимите лопатки, сближая рёбра с тазом.",
           "Подконтрольно опустите верхнюю часть спины."
+        ]
+      },
+      "en": {
+        "name": "Crunch",
+        "instructions": [
+          "Lie on your back with knees bent and feet flat.",
+          "Cross your arms over your chest or rest your hands by your temples without pressing on your head.",
+          "Lift your shoulder blades, bringing your ribs towards your hips.",
+          "Lower your upper back under control."
         ]
       }
     },
@@ -1724,6 +2225,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Удерживайте корпус без раскачивания.",
           "Поднимите ноги, слегка подкручивая таз; при необходимости согните колени.",
           "Плавно опустите ноги и восстановите неподвижное положение."
+        ]
+      },
+      "en": {
+        "name": "Hanging Leg Raise",
+        "instructions": [
+          "Hang from the bar and stabilise your shoulders.",
+          "Keep your body from swinging.",
+          "Lift your legs with a slight pelvic curl, bending your knees if needed.",
+          "Lower your legs slowly and settle into a still hang."
         ]
       }
     },
@@ -1756,6 +2266,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Слегка подкрутите таз в верхней точке без раскачивания.",
           "Плавно опустите ноги и восстановите неподвижный вис."
         ]
+      },
+      "en": {
+        "name": "Hanging Knee Raise",
+        "instructions": [
+          "Hang from the bar with a comfortable grip and stable shoulders.",
+          "Bend your knees and draw them towards your torso.",
+          "Curl your pelvis slightly at the top without swinging.",
+          "Lower your legs slowly and return to a still hang."
+        ]
       }
     },
     "aliases": [
@@ -1786,6 +2305,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Вытяните ноги и обопритесь на носки.",
           "Соберите живот и ягодицы, удерживая голову и корпус в одной линии.",
           "Сохраняйте положение с ровным дыханием в течение выбранного времени."
+        ]
+      },
+      "en": {
+        "name": "Plank",
+        "instructions": [
+          "Rest your forearms on the floor with elbows under your shoulders.",
+          "Extend your legs and support yourself on your toes.",
+          "Engage your core and glutes, keeping your head in line with your torso.",
+          "Hold for your chosen time while breathing evenly."
         ]
       }
     },
@@ -1820,6 +2348,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Сохраняйте линию головы, корпуса и ног, продолжая дышать.",
           "Завершите удержание подконтрольно и смените сторону."
         ]
+      },
+      "en": {
+        "name": "Side Plank",
+        "instructions": [
+          "Lie on one side with your elbow under your shoulder.",
+          "Straighten your legs and raise your hips, supporting yourself on your forearm and feet.",
+          "Keep your head, torso and legs aligned and continue breathing.",
+          "Lower yourself under control and switch sides."
+        ]
       }
     },
     "aliases": [
@@ -1851,6 +2388,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Скрутите корпус, приближая рёбра к тазу.",
           "Плавно разверните корпус обратно, сохраняя положение таза."
         ]
+      },
+      "en": {
+        "name": "Cable Crunch",
+        "instructions": [
+          "Hold the high pulley rope and kneel facing the machine.",
+          "Keep the rope by your head without pulling with your arms.",
+          "Curl your torso, bringing your ribs towards your hips.",
+          "Uncurl slowly, keeping your hips still."
+        ]
       }
     },
     "aliases": [
@@ -1881,6 +2427,15 @@ export const builtinExercises: readonly Exercise[] = [
           "Слегка отклоните корпус назад, напрягите мышцы живота и приподнимите стопы над полом, сохраняя колени согнутыми.",
           "Плавно поворачивайте грудную клетку вместе с медболом к одной стороне, затем через центр к другой, удерживая таз устойчивым.",
           "Сохраняйте стопы на весу и выбирайте амплитуду, в которой удаётся удерживать равновесие и нейтральное положение спины без рывков."
+        ]
+      },
+      "en": {
+        "name": "Russian Twist",
+        "instructions": [
+          "Sit on a mat with knees bent and hold a light medicine ball in both hands in front of you.",
+          "Lean back slightly, brace your core and lift your feet with knees bent.",
+          "Turn your chest and the ball to one side, then through the centre to the other, keeping your hips steady.",
+          "Keep your feet raised and use a range where you can balance with a neutral spine and smooth motion."
         ]
       }
     },
@@ -1919,6 +2474,18 @@ export const builtinExercises: readonly Exercise[] = [
         ],
         "tips": [
           "Сохраняйте свободное дыхание и выбирайте путь без препятствий."
+        ]
+      },
+      "en": {
+        "name": "Farmers Walk",
+        "instructions": [
+          "Pick up two dumbbells and stand tall with one at each side.",
+          "Brace your torso and let your shoulders rest naturally.",
+          "Take short, steady steps without leaning to either side.",
+          "Stop and lower the weights under control."
+        ],
+        "tips": [
+          "Breathe freely and choose a clear path."
         ]
       }
     },
@@ -1959,6 +2526,18 @@ export const builtinExercises: readonly Exercise[] = [
         ],
         "tips": [
           "Сначала освойте переходы шагом; прыжок не должен нарушать устойчивость."
+        ]
+      },
+      "en": {
+        "name": "Burpee",
+        "instructions": [
+          "Stand steadily and place your hands on the floor in front of your feet.",
+          "Move your feet back into a plank with your torso steady.",
+          "Bring your feet back towards your hands and stand up.",
+          "Make a small, controlled jump and land softly."
+        ],
+        "tips": [
+          "Practise stepping through the transitions first. Keep your balance when jumping."
         ]
       }
     },

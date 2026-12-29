@@ -3,12 +3,14 @@ import type { DailyWaterRecord, LocalDateKey, WaterAmountMl, WaterGoalMl, WaterR
 import { isWaterAmountMl, isWaterGoalMl, isWaterTimestamp, waterDefaults } from '../domain/water';
 
 export type WaterMode = 'real' | 'developmentDemo';
+export type WaterGoalCrossing = Readonly<{ localDay: LocalDateKey; occurredAt: string }>;
 export type WaterStateV1 = Readonly<{
   schemaVersion: 1;
   mode: WaterMode;
   defaultGoalMl: WaterGoalMl;
   demoSeed: Readonly<{ amountMl: WaterAmountMl; localDate: LocalDateKey | null }> | null;
   dailyRecords: readonly DailyWaterRecord[];
+  pendingGoalCrossings?: readonly WaterGoalCrossing[];
 }>;
 export function createInitialWaterState(mode: WaterMode): WaterStateV1 {
   return { schemaVersion: 1, mode, defaultGoalMl: waterDefaults.goalMl,
@@ -39,5 +41,21 @@ export function decodeWaterState(data: unknown, mode: WaterMode): WaterResult<Wa
     records.push({ localDate: item.localDate, consumedMl: item.consumedMl, goalMl: item.goalMl, createdAt: item.createdAt, updatedAt: item.updatedAt });
   }
   if (demoSeed && (demoSeed.localDate === null ? records.length !== 0 : !dates.has(demoSeed.localDate))) return corrupt;
-  return { ok: true, value: { schemaVersion: 1, mode, defaultGoalMl: data.defaultGoalMl, demoSeed, dailyRecords: records } };
+  const pendingGoalCrossings: WaterGoalCrossing[] = [];
+  if (data.pendingGoalCrossings !== undefined) {
+    if (!Array.isArray(data.pendingGoalCrossings)) return corrupt;
+    const pendingDays = new Set<LocalDateKey>();
+    for (const fact of data.pendingGoalCrossings) {
+      if (!object(fact) || !isLocalDateKey(fact.localDay) || !isWaterTimestamp(fact.occurredAt) || pendingDays.has(fact.localDay)) return corrupt;
+      const record = records.find(record => record.localDate === fact.localDay);
+      const occurredAt = Date.parse(fact.occurredAt);
+      if (!record || occurredAt < Date.parse(record.createdAt) || occurredAt > Date.parse(record.updatedAt)) return corrupt;
+      pendingDays.add(fact.localDay);
+      pendingGoalCrossings.push({ localDay: fact.localDay, occurredAt: fact.occurredAt });
+    }
+  }
+  return { ok: true, value: {
+    schemaVersion: 1, mode, defaultGoalMl: data.defaultGoalMl, demoSeed, dailyRecords: records,
+    ...(pendingGoalCrossings.length ? { pendingGoalCrossings } : {}),
+  } };
 }

@@ -2,14 +2,14 @@ import { isLocalDateKey } from '../../../shared/utils/localCalendar';
 import type { DailyWaterRecord, LocalDateKey, WaterChange, WaterGoalMl, WaterResult } from '../domain/types';
 import { changeWater, isWaterGoalMl, isWaterTimestamp } from '../domain/water';
 import type { WaterRepository } from './WaterRepository';
-import { createInitialWaterState, type WaterStateV1 } from './WaterState';
+import { createInitialWaterState, type WaterGoalCrossing, type WaterStateV1 } from './WaterState';
 
 type Listener = (record: DailyWaterRecord) => void;
-type Scope = { tail: Promise<void>; listeners: Set<Listener> };
+type Scope = { tail: Promise<void>; listeners: Set<Listener>; goalListeners: Set<() => void> };
 const scopes = new Map<string, Scope>();
 function scopeFor(identity: string): Scope {
   let scope = scopes.get(identity);
-  if (!scope) { scope = { tail: Promise.resolve(), listeners: new Set() }; scopes.set(identity, scope); }
+  if (!scope) { scope = { tail: Promise.resolve(), listeners: new Set(), goalListeners: new Set() }; scopes.set(identity, scope); }
   return scope;
 }
 
@@ -48,14 +48,49 @@ export function createWaterService(repository: WaterRepository, options: { now: 
     if (!day.ok) return day;
     const updated = changeWater(day.value.record, amountMl, operation, options.now());
     if (!updated.ok) return updated;
-    const state = { ...day.value.state, dailyRecords: day.value.state.dailyRecords.map(record => record.localDate === localDate ? updated.value.record : record) };
+    const { record, crossedGoal } = updated.value;
+    const state = { ...day.value.state, dailyRecords: day.value.state.dailyRecords.map(previous => previous.localDate === localDate ? record : previous) };
+    const pending = state.pendingGoalCrossings ?? [];
+    if (crossedGoal && !pending.some(fact => fact.localDay === localDate)) {
+      state.pendingGoalCrossings = [...pending, { localDay: localDate, occurredAt: record.updatedAt }];
+    }
     const saved = await repository.save(state);
     if (!saved.ok) return saved;
-    publish(updated.value.record);
+    publish(record);
+    if (crossedGoal) {
+      for (const listener of scope.goalListeners) { try { listener(); } catch { /* The fact remains saved. */ } }
+    }
     return updated;
   });
   return {
     subscribe(listener: Listener) { scope.listeners.add(listener); return () => { scope.listeners.delete(listener); }; },
+    subscribeToGoalCrossings(listener: () => void) {
+      scope.goalListeners.add(listener);
+      return () => { scope.goalListeners.delete(listener); };
+    },
+    listPendingGoalCrossings(): Promise<WaterResult<readonly WaterGoalCrossing[]>> {
+      return serial(async () => {
+        const loaded = await read();
+        if (!loaded.ok) return loaded;
+        const pending = loaded.value.pendingGoalCrossings ?? [];
+        if (pending.length > 0) {
+          // AsyncStorage can expose a cached value after a failed native write.
+          const confirmed = await repository.save(loaded.value);
+          if (!confirmed.ok) return confirmed;
+        }
+        return { ok: true, value: pending };
+      });
+    },
+    acknowledgeGoalCrossing(fact: WaterGoalCrossing): Promise<WaterResult<void>> {
+      return serial(async () => {
+        const loaded = await read();
+        if (!loaded.ok) return loaded;
+        const pending = loaded.value.pendingGoalCrossings ?? [];
+        const remaining = pending.filter(item => item.localDay !== fact.localDay || item.occurredAt !== fact.occurredAt);
+        if (remaining.length === pending.length) return { ok: true, value: undefined };
+        return repository.save({ ...loaded.value, pendingGoalCrossings: remaining });
+      });
+    },
     getDay(localDate: LocalDateKey): Promise<WaterResult<DailyWaterRecord>> {
       return serial(async () => {
         const loaded = await read();

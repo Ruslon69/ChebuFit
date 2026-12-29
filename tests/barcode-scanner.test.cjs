@@ -2,7 +2,17 @@ const test=require('node:test'),assert=require('node:assert/strict'),path=requir
 const load=p=>require(path.join(process.env.CHEBUFIT_BUILD,p));
 const {normalizeFoodBarcode,foodBarcodeTypes}=load('features/food-catalog/domain/barcode.js');
 const {createBarcodeLookupController}=load('features/food-catalog/application/BarcodeLookupController.js');
-const {cameraPermissionState,shouldMountScanner}=load('features/food-catalog/model/scannerPresentation.js');
+const {cameraPermissionState,shouldMountScanner,personalFoodFromScan,scannerErrorTitle}=load('features/food-catalog/model/scannerPresentation.js');
+const {getScannerMessages}=load('features/food-catalog/model/scannerMessages.js');
+
+test('scanner uses distinct spoken and visible error copy for failed connection, timeout, invalid data and cooldown',()=>{
+ for(const locale of ['ru','en']){
+  const copy=getScannerMessages(locale);
+  const titles=['network','timeout','invalidFood','rateLimited','server'].map(code=>scannerErrorTitle(code,copy,'limit'));
+  assert.deepEqual(titles,[copy.network,copy.timeout,copy.unusable,'limit',copy.lookupError]);
+  assert.equal(new Set(titles).size,5);
+ }
+});
 const {createFoodAddOperation}=load('application/nutrition/addCatalogFood.js');
 const {previewCatalogFood}=load('features/food-catalog/domain/catalogFood.js');
 const {parseAddFoodContext}=load('features/nutrition/model/diaryPresentation.js');
@@ -15,6 +25,27 @@ const {legacy}=require('./fixtures/open-food-facts/responses.json');
 const ok=x=>{assert.equal(x.ok,true,JSON.stringify(x));return x.value},context={date:'2026-10-17',meal:'dinner'},stamp='2026-10-18T12:00:00+02:00';
 const food={source:{providerId:'open-food-facts',foodId:'5011157888101'},barcode:'5011157888101',name:'Pure Basmati rice',brand:'Tilda',basis:'per100g',nutrients:{energyCentiKcal:14300,proteinMg:2900,fatMg:1900,carbsMg:28200}};
 const provider=lookup=>({getByBarcode:lookup,searchFoods:async()=>({ok:true,value:{foods:[]}}),getSuggestions:async()=>({ok:true,value:[]})});
+test('manual creation after a failed lookup keeps the original meal, date and expanded UPC-E without a retry', async () => {
+  for (const error of ['network','server','rateLimited','timeout','providerUnavailable','malformedResponse','invalidFood',null]) {
+    let calls = 0;
+    const scan = createBarcodeLookupController(provider(async () => {
+      calls++;
+      return error ? { ok: false, error, retryAfterMs: 30000 } : { ok: true, value: null };
+    }), context);
+    await scan.submit('01234565', 'camera', 'upc_e');
+    const draft = personalFoodFromScan(scan.getSnapshot(), context);
+    assert.deepEqual(draft, { ...context, barcode: '012345000065' });
+    assert.equal(calls, 1);
+  }
+});
+test('scanner never offers a new local copy when storage cannot be checked or lookup is unfinished', () => {
+  for (const error of ['storageUnavailable','unsupportedSchema','corruptData','invalidBarcode','cancelled']) {
+    assert.equal(personalFoodFromScan({ status: 'error', error, lookupCode: food.barcode }, context), null);
+  }
+  for (const status of ['idle','invalid','lookingUp','found']) {
+    assert.equal(personalFoodFromScan({ status, code: food.barcode }, context), null);
+  }
+});
 test('A–I: EAN/UPC strings preserve zeroes, trim only outer whitespace and reject invalid input',()=>{
  for(const code of['5011157888101','01234565','012345678905','00012345600012'])assert.deepEqual(normalizeFoodBarcode(' '+code+' '),{displayCode:code,lookupCode:code});
  for(const bad of['','  ','abc','123','123456789','123456789012345',5011157888101,null,'501 1157888101','https://food.test/5011157888101','00000000','1e12'])assert.equal(normalizeFoodBarcode(bad),null);

@@ -6,7 +6,7 @@ export function clampProgress(value: number): number {
   return Number.isNaN(value) ? 0 : Math.max(0, Math.min(1, value));
 }
 
-type ProgressBarProps = { value: number; label: string; tone?: 'primary' | 'success'; testID?: string };
+type ProgressBarProps = { value: number; label: string; tone?: 'primary' | 'success' | 'protein' | 'fat' | 'carbs'; testID?: string };
 
 export function ProgressBar({ value, label, tone = 'primary', testID }: ProgressBarProps) {
   const progress = clampProgress(value);

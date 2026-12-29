@@ -19,6 +19,20 @@ function fixture(exercise='russian-twist',sets=2){
 }
 const session=f=>f.c.getSnapshot().active.session,slots=f=>session(f).execution.exercises[0].sets,row=f=>session(f).exercises[0].id;
 const record=async(f,index=0,reps='10')=>{f.c.text(slots(f)[index].id,'reps',reps);return ok(await f.c.record(slots(f)[index].id));};
+
+test('screen reader duration expands units and uses Russian plurals', () => {
+  assert.equal(p.spokenWorkoutDuration(999), '0 секунд');
+  assert.equal(p.spokenWorkoutDuration(61_999), '1 минута, 1 секунда');
+  assert.equal(p.spokenWorkoutDuration(120_000), '2 минуты');
+  assert.equal(p.spokenWorkoutDuration(7_505_000), '2 часа, 5 минут, 5 секунд');
+  assert.equal(p.spokenWorkoutDuration(11_000), '11 секунд');
+  assert.equal(p.spokenWorkoutDuration(21_000), '21 секунда');
+  assert.equal(p.spokenWorkoutDuration(22_000), '22 секунды');
+  assert.equal(p.spokenWorkoutDuration(11 * 60_000), '11 минут');
+  assert.equal(p.spokenWorkoutDuration(21 * 60_000), '21 минута');
+  assert.equal(p.spokenWorkoutDuration(22 * 3_600_000), '22 часа');
+});
+
 test('UI starts from a saved template, captures its name and prefills exact planned targets',async()=>{const f=fixture();await f.start();assert.equal(session(f).name,'Моя программа');assert.deepEqual(f.c.getSnapshot().forms['plan-0'].inputs,{reps:'8',weight:'12,5',duration:'',distance:''});assert.equal(f.c.getSnapshot().selectedExerciseId,row(f));});
 test('existing active workout is offered for resume without another session',async()=>{const f=fixture();await f.start();const writes=f.writes(),result=ok(await f.c.startTemplate('other'));assert.equal(result.started,false);assert.equal(result.session.id,session(f).id);assert.equal(f.writes(),writes);assert.equal(ok(await f.api.listActiveSessions()).length,1);});
 test('repeated start taps are synchronously guarded',async()=>{const f=fixture();ok(await f.api.saveTemplate(f.t));ok(await f.c.recover());const results=await Promise.all([f.c.startTemplate('template'),f.c.startTemplate('template')]);assert.equal(results.filter(r=>r.ok).length,1);assert.equal(ok(await f.api.listActiveSessions()).length,1);});

@@ -22,9 +22,14 @@ reward rules. Native presentation calls the existing singleton provider's
 Found food uses the same Add operation as search: snapshot → diary commit → eligible
 reward batch → recent snapshot → one feedback. Scan, lookup, permission, failure,
 view and cancel grant nothing and create no Recent. Corrections remain possible;
-wallet identities prevent delete/re-add farming. Not-found/incomplete products can open the personal-food editor with the normalized
-lookup code and captured context. Personal catalog matches resolve locally before OFF;
-see `../src/features/personal-foods/README.md`.
+wallet identities prevent delete/re-add farming.
+
+The personal-food editor accepts the normalized lookup code, date and meal when
+a product is missing, incomplete or temporarily unreachable. The shortcut works
+during a network outage, timeout, provider error or cooldown without another
+request. If the local catalog cannot be read, the scanner offers a retry and
+withholds the creation shortcut. Personal catalog matches resolve locally before
+OFF. See `../src/features/personal-foods/README.md`.
 
 ## Formats and normalization
 
@@ -51,7 +56,7 @@ guess whether an untyped eight-digit string is EAN-8 or compressed UPC-E.
 Opening the route checks permission but never immediately prompts. Explain camera
 use, then request on Allow. Checking/requestable/granted/denied/non-requestable
 states are explicit. A denial offers manual entry and name search; a permanent
-one additionally offers Settings. Refresh permission on foreground return.
+one additionally offers Settings. On foreground return or route refocus, wait for a fresh permission check before mounting the camera. A failed check leaves manual input available.
 
 Expo configuration sets the Russian `NSCameraUsageDescription`, disables the
 plugin's microphone permission and Android audio recording, and blocks merged
@@ -111,10 +116,7 @@ live preview were not manually verified. Manual keyboard input was visually
 checked after a simulator restart, including maximum accessibility text. Error,
 not-found and rate-limit screenshots use controlled provider responses; the loading
 capture delays the already fetched product without another OFF request.
-The simulator has no useful optical camera source. **No physical iPhone is
-connected: real optical recognition and device-specific camera performance are
-not verified.** Callback lock tests and simulator/manual lookup do not substitute
-for that final device check. No fake camera preview is generated.
+The simulator has no useful optical camera source. On 2026-12-25 the owner confirmed optical recognition of EAN-13 `2000000000008` on an iPhone 12 (iOS 27.2.1) in Expo Go. See the [device QA log](DEVICE_QA.md) for remaining checks on a signed app build.
 
 ## Primary references
 

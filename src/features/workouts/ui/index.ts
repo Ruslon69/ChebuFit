@@ -1,0 +1,1 @@
+export { WorkoutProgressScreen } from './WorkoutProgressScreen';

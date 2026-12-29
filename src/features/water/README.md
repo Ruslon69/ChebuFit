@@ -39,7 +39,7 @@ history; it is disabled for real mode and non-development composition.
 Callers explicitly supply a validated local calendar date, using shared local
 calendar utilities for device-local capture. The service never derives dates
 from UTC timestamps. New dates start separate records, including at year/DST
-boundaries. Today refreshes on focus, foreground, and add; no midnight timer.
+boundaries. Today refreshes on focus, foreground, add, and a detected day change.
 
 All load/modify/save operations share a serialized queue by repository identity
 across service instances in one JS process, preventing lost local adds. This is
@@ -51,19 +51,17 @@ and an authoritative merge/transaction strategy; none is implemented here.
 
 ## Rewards remain separate
 
-Water reports `crossedGoal` only for a **successfully persisted add** whose old
-amount was below its day goal and new amount reaches/exceeds it. Reads, relaunch,
-removal, default-goal edits and already-above-goal additions do not emit crossings.
-The React composition captures local date and occurrence timestamp before saving,
-then passes the successful fact to the existing water → active day → welcome
-wallet workflow. No reward rules, grant identities or reward state live in Water.
-Correction/re-crossing can emit another fact; persisted wallet identities reject
-another same-day reward. Reward feedback still represents actual committed grants.
+Water reports `crossedGoal` when a saved addition reaches the daily goal from
+below. The same water save records the crossing with its original local day and
+timestamp. Reads, corrections, goal edits, and additions above the goal leave
+pending crossings intact. Existing daily records load without creating crossings.
 
-Water and wallet are separate storage records: a wallet write failure/crash after
-a water save can leave water complete without reward. There is no reward on read
-or automatic retry/outbox; a future reliable cross-store workflow must address
-this explicitly. Do not claim atomicity across both features.
+The app processes pending crossings after a saved crossing, at launch, and on
+return to the foreground. It runs the existing water, active day, and welcome
+reward batch in the wallet. Water removes a pending crossing after the wallet
+confirms the outcome. If the app closes between those saves, stable wallet
+identities prevent duplicate credit on retry. Reward feedback reflects new
+confirmed grants.
 
 Run `npm run test:water` plus existing reward/wallet/integration/presentation tests.
 
@@ -77,7 +75,6 @@ through the service's serialized queue, with no UI-side optimistic arithmetic.
 Corrections persist across navigation/relaunch, including above-goal values.
 
 Correction does not reverse any orange grant, active-day reward, or welcome reward.
-A later same-day re-cross can emit a new water fact, but wallet identities grant
-zero and presentation creates no notice. This follows the product-wide
+A later same-day re-cross can record a new crossing. The wallet grants zero if
+all rewards for the crossing were already recorded. This follows the product-wide
 [correctable tracking principle](../../../ARCHITECTURE.md#correctable-tracking-historical-economy).
-The existing separate-water/wallet crash boundary above remains unchanged.

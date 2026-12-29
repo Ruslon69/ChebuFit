@@ -43,6 +43,61 @@ test('E/F/Z/AD: 200g of per-100g yogurt persists correct totals and remaining va
  assert.deepEqual(added.fact,{type:'entryAdded',entryId:added.entry.id,localDate:day,meal:'breakfast',occurredAt:stamp});
  assert.deepEqual(ok(await f.service().getDay(day)),added.view);
 });
+test('an explicit Add action is validated and detached before queuing, and only its exact acknowledgement clears it', async () => {
+  const f = fixture(), service = f.service();
+  const input = { localDate: day, meal: 'breakfast', food: food(), quantityGrams: 100 };
+  assert.equal((await service.addEntry(input, { localDay: '2026-02-30', occurredAt: stamp })).error, 'invalidLocalDate');
+  assert.equal((await service.addEntry(input, { localDay: day, occurredAt: 'bad' })).error, 'invalidTimestamp');
+  assert.equal(f.writes, 0);
+  const action = { localDay: next, occurredAt: '2026-10-19T01:00:00Z' };
+  const expected = { ...action };
+  const pending = service.addEntry(input, action);
+  action.localDay = day;
+  action.occurredAt = stamp;
+  const added = ok(await pending);
+  const [addition] = ok(await service.listPendingAdditions());
+  assert.deepEqual(addition, { fact: added.fact, action: expected });
+  ok(await service.acknowledgeAddition({ ...addition, action: { ...expected, localDay: day } }));
+  assert.deepEqual(ok(await service.listPendingAdditions()), [addition]);
+  ok(await service.acknowledgeAddition(addition));
+  assert.deepEqual(ok(await service.listPendingAdditions()), []);
+  assert.equal(ok(await service.getDay(day)).diary.entries.length, 1);
+});
+
+test('legacy diaries create no pending additions and malformed pending metadata is preserved as corrupt data', async () => {
+  const f = fixture(), service = f.service();
+  ok(await f.add());
+  const legacy = f.data.get(f.key), writes = f.writes;
+  assert.deepEqual(ok(await service.listPendingAdditions()), []);
+  assert.equal(f.data.get(f.key), legacy);
+  assert.equal(f.writes, writes);
+  ok(await service.addEntry({ localDate: day, meal: 'lunch', food: food(), quantityGrams: 50 }, { localDay: next, occurredAt: '2026-10-19T01:00:00Z' }));
+  const baseline = JSON.parse(f.data.get(f.key));
+  const corruptions = [
+    state => { state.pendingAdditions = null; },
+    state => { state.pendingAdditions.push(state.pendingAdditions[0]); },
+    state => { state.pendingAdditions[0].fact.type = 'edited'; },
+    state => { state.pendingAdditions[0].fact.completedPlan = true; }, // diary day differs from action day
+    state => { state.pendingAdditions[0].fact.completedPlan = 'true'; },
+    state => { state.pendingAdditions[0].fact.entryId = ''; },
+    state => { state.pendingAdditions[0].fact.meal = 'unknown'; },
+    state => { state.pendingAdditions[0].fact.localDate = next; },
+    state => { state.pendingAdditions[0].fact.occurredAt = 'bad'; },
+    state => { state.pendingAdditions[0].fact.occurredAt = '2030-01-01T00:00:00Z'; },
+    state => { state.pendingAdditions[0].action.localDay = '2026-02-30'; },
+    state => { delete state.pendingAdditions[0].action.occurredAt; },
+    state => { delete state.pendingAdditions[0].action; },
+  ];
+  for (const corrupt of corruptions) {
+    const state = structuredClone(baseline);
+    corrupt(state);
+    const raw = JSON.stringify(state);
+    f.data.set(f.key, raw);
+    assert.equal((await service.listPendingAdditions()).error, 'corruptData');
+    assert.equal((await service.getDay(day)).error, 'corruptData');
+    assert.equal(f.data.get(f.key), raw);
+  }
+});
 test('G/H: identical foods have distinct entry IDs and concurrent adds across services all survive',async()=>{
  const f=fixture();const results=await Promise.all(Array.from({length:20},()=>f.add(100)));
  const ids=results.map(r=>ok(r).entry.id);assert.equal(new Set(ids).size,20);
@@ -166,4 +221,52 @@ test('demo reset/isolation do not reseed deleted entries or another day during o
  assert.equal(ok(await f.service().getDay(next)).diary.entries.length,0);assert.equal(ok(await f.service().resetForDevelopment(day)).diary.entries.length,11);
  assert.equal(ok(await f.service().getHistory(day,next)).length,1);
  const real=n.createNutritionService(createKeyValueNutritionRepository(f.storage,'real'),{now:()=>stamp,nextId:()=> 'real-id'});assert.equal(ok(await real.getDay(day)).diary.entries.length,0);
+});
+
+test('meal plan is opt-in, ordered, isolated and disabled by clearing the selection', async () => {
+  const f = fixture();
+  assert.deepEqual(ok(await f.service().getPlannedMeals()), []);
+  assert.equal(f.writes, 0);
+  const input = ['snacks', 'breakfast'];
+  const write = f.service().setPlannedMeals(input);
+  input.pop();
+  assert.deepEqual(ok(await write), ['breakfast', 'snacks']);
+  const plan = ok(await f.service().getDay(day)).plan;
+  assert.deepEqual(plan.meals, ['breakfast', 'snacks']);
+  assert.deepEqual(plan.missing, plan.meals);
+  assert.deepEqual(ok(await n.createNutritionService(createKeyValueNutritionRepository(f.storage, 'developmentDemo'),
+    { now: () => stamp, nextId: () => 'demo' }).getPlannedMeals()), []);
+  ok(await f.service().setPlannedMeals([]));
+  assert.equal(ok(await f.service().getDay(day)).plan, undefined);
+  assert.deepEqual(ok(await f.service().listPendingAdditions()), []);
+});
+
+test('bad plan, failed save or corrupt stored plan cannot overwrite a diary', async () => {
+  const f = fixture();
+  ok(await f.add());
+  ok(await f.service().setPlannedMeals(['dinner']));
+  const before = f.data.get(f.key);
+  for (const invalid of [null, 'dinner', ['pizza'], ['lunch','lunch']]) {
+    assert.equal((await f.service().setPlannedMeals(invalid)).error, 'invalidMeal');
+  }
+  f.failWrite(true);
+  assert.equal((await f.service().setPlannedMeals([])).ok, false);
+  assert.equal(f.data.get(f.key), before);
+  f.failWrite(false);
+  const corrupt = JSON.stringify({ ...JSON.parse(before), plannedMeals: ['pizza'] });
+  f.data.set(f.key, corrupt);
+  assert.equal((await f.service().setPlannedMeals([])).error, 'corruptData');
+  assert.equal(f.data.get(f.key), corrupt);
+});
+
+test('illustrative entries do not complete a plan, concurrent real additions finish it once', async () => {
+  const f = fixture('developmentDemo');
+  ok(await f.service().setPlannedMeals(['breakfast','dinner']));
+  assert.deepEqual(ok(await f.service().getDay(day)).plan.missing, ['breakfast','dinner']);
+  const add = meal => f.service().addEntry({ localDate: day, food: food(), meal, quantityGrams: 10 },
+    { localDay: day, occurredAt: stamp });
+  const result = await Promise.all(['breakfast','dinner','breakfast'].map(add));
+  assert.deepEqual(result.map(r => ok(r).fact.completedPlan), [undefined,true,undefined]);
+  assert.deepEqual(ok(await f.service().getDay(day)).plan.missing, []);
+  assert.deepEqual(ok(await f.service().getDay(next)).plan.missing, ['breakfast','dinner']);
 });

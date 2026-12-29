@@ -1,18 +1,13 @@
 import type { PersonalFood, PersonalFoodInput } from '../domain/personalFood';
 import { normalizeFoodBarcode } from '../../food-catalog/domain/barcode';
+import { parseScaledDecimal } from '../../../shared/utils/scaledDecimal';
 
 export const personalFoodFields = ['name', 'brand', 'energy', 'protein', 'fat', 'carbs', 'barcode'] as const;
 export type PersonalFoodField = typeof personalFoodFields[number];
 export type PersonalFoodDraft = Record<PersonalFoodField, string>;
 export type PersonalFoodFormErrors = Partial<Record<PersonalFoodField, true>>;
 /** Exact decimal parsing into existing scaled integers, with no intermediate floating-point nutrition. */
-export function parseNutrientDraft(raw: string, places: number, maximum: number): number | null {
-  const text = raw.trim().replace(',', '.');
-  if (!new RegExp(`^(?:\\d+(?:\\.\\d{1,${places}})?|\\.\\d{1,${places}})$`).test(text) || text.length > 16) return null;
-  const [whole, fraction = ''] = text.split('.');
-  const value = BigInt(whole || '0') * 10n ** BigInt(places) + BigInt(fraction.padEnd(places, '0'));
-  return value <= BigInt(maximum) ? Number(value) : null;
-}
+export const parseNutrientDraft = parseScaledDecimal;
 export function personalFoodDraft(food?: PersonalFood, barcode = ''): PersonalFoodDraft {
   const text = (value: number, factor: number) => String(value / factor).replace('.', ',');
   return { name: food?.name ?? '', brand: food?.brand ?? '', barcode: food?.barcode ?? barcode,

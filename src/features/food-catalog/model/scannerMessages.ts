@@ -2,6 +2,7 @@ import type { AppLocale } from '../../../shared/i18n/messages';
 
 const messages = {
   ru: {
+    disclosure: 'Если кода нет в ваших продуктах, ChebuFit отправляет штрихкод в Open Food Facts. Кадры остаются на устройстве.',
     entry: 'Сканировать штрихкод', title: 'Сканировать продукт', checking: 'Проверяем доступ к камере…',
     permissionTitle: 'Штрихкод — и продукт найден', permission: 'Для сканирования штрихкода нужен доступ к камере. Снимки и видео никуда не отправляются.',
     allow: 'Разрешить доступ', denied: 'Доступ к камере не разрешён', settingsHint: 'Разрешите доступ в настройках или введите код вручную.', settings: 'Открыть настройки',
@@ -11,12 +12,15 @@ const messages = {
     invalid: 'Проверьте штрихкод и попробуйте ещё раз.', looking: 'Ищем продукт…',
     notFound: 'Продукт не найден', notFoundHint: 'В базе пока нет данных об этом продукте.',
     unusable: 'Недостаточно данных о продукте', unusableHint: 'Для дневника нужны калории, белки, жиры и углеводы. Попробуйте поиск по названию.',
+    network: 'Нет связи с каталогом', timeout: 'Каталог не ответил вовремя',
     lookupError: 'Не удалось проверить штрихкод', lookupHint: 'Проверьте подключение и попробуйте ещё раз.',
+    manualHint: 'Введите данные с упаковки или повторите поиск позже. Штрихкод уже заполнен.',
     retry: 'Повторить', search: 'Искать по названию', another: 'Ввести другой код', rescan: 'Сканировать снова',
     shortCode: 'Короткий код UPC-E', shortHint: 'Выберите для восьмизначного UPC-E. Обычный EAN-8 оставьте без отметки.',
     settingsError: 'Не удалось открыть настройки. Введите код вручную.',
   },
   en: {
+    disclosure: 'If your foods have no match, ChebuFit sends the barcode to Open Food Facts. Camera frames stay on your device.',
     entry: 'Scan barcode', title: 'Scan product', checking: 'Checking camera access…',
     permissionTitle: 'Find a product by barcode', permission: 'Camera access is needed to scan barcodes. Photos and video are never uploaded.',
     allow: 'Allow camera access', denied: 'Camera access is not allowed', settingsHint: 'Allow access in Settings or enter the code manually.', settings: 'Open Settings',
@@ -26,7 +30,9 @@ const messages = {
     invalid: 'Check the barcode and try again.', looking: 'Looking up product…',
     notFound: 'Product not found', notFoundHint: 'This product is not in the database yet.',
     unusable: 'Incomplete product information', unusableHint: 'Calories, protein, fat and carbs are needed for the diary. Try searching by name.',
+    network: 'Cannot connect to the catalog', timeout: 'The catalog took too long to respond',
     lookupError: 'Could not check barcode', lookupHint: 'Check your connection and try again.',
+    manualHint: 'Enter the details from the label or try again later. The barcode is already filled in.',
     retry: 'Retry', search: 'Search by name', another: 'Enter another code', rescan: 'Scan again',
     shortCode: 'Short UPC-E code', shortHint: 'Select for an eight-digit UPC-E. Leave off for a standard EAN-8.',
     settingsError: 'Could not open Settings. Enter the code manually.',

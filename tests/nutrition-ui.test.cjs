@@ -115,3 +115,21 @@ test('calorie summary neutrally distinguishes remaining, exact target and positi
     assert.equal(JSON.stringify(selected), before);
   }
 });
+
+test('open diary follows midnight, keeps a historical date and clamps timezone rollback', () => {
+  const d = { today: '2026-12-31', selected: '2026-12-31' };
+  assert.equal(p.syncDiaryDates(d, d.today), d);
+  assert.deepEqual(p.syncDiaryDates(d, '2027-01-01'), { today: '2027-01-01', selected: '2027-01-01' });
+  const history = { ...d, selected: '2026-12-30' };
+  assert.equal(p.syncDiaryDates(history, '2027-01-01').selected, history.selected);
+  assert.equal(p.syncDiaryDates(history, '2026-12-29').selected, '2026-12-29');
+});
+
+test('Today and diary use the same signed calorie comparison before display rounding', async () => {
+  const view = ok(await fixture().service().getDay(day));
+  for (const [offset, kind, kcal] of [[-1,'remaining',0.01],[0,'remaining',0],[1,'overTarget',0.01],[5500,'overTarget',55]]) {
+    const totals = { ...view.summary.totals, energyCentiKcal: view.targets.energyCentiKcal + offset };
+    const selected = { ...view, summary: { ...view.summary, totals } };
+    assert.deepEqual(n.toNutritionOverview(selected).calorieBalance, { kind, kcal });
+  }
+});

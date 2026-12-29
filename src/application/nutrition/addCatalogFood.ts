@@ -2,7 +2,7 @@ import { catalogFoodToSnapshot, parseCatalogFood } from '../../features/food-cat
 import type { CatalogFood, CatalogResult, RecentFoodsRepository } from '../../features/food-catalog/domain/types';
 import type { LocalDateKey, MealType, NutritionChange, NutritionResult, NutritionService } from '../../features/nutrition';
 import { createOrangeRewardNotice, type OrangeRewardNotice, type OrangeWalletService } from '../../features/rewards';
-import { rewardFoodEntryAdded } from '../rewards/foodEntryRewards';
+import { deliverFoodEntryReward } from '../rewards/foodEntryRewards';
 import type { LocalRewardContext } from '../rewards/localRewardContext';
 
 type Input = Readonly<{ food: CatalogFood; localDate: LocalDateKey; meal: MealType; quantityGrams: number; rewardContext: LocalRewardContext }>;
@@ -22,13 +22,13 @@ export function createFoodAddOperation(deps: { nutrition: NutritionService; wall
     if (!valid.ok) return { ok: false, error: 'invalidSnapshot' };
     const snapshot = catalogFoodToSnapshot(valid.value);
     if (!snapshot.ok) return snapshot;
-    const changed = await deps.nutrition.addEntry({ localDate, meal, food: snapshot.value, quantityGrams });
+    const changed = await deps.nutrition.addEntry({ localDate, meal, food: snapshot.value, quantityGrams }, rewardContext);
     if (!changed.ok) return changed;
     // The diary is already committed. Later optional failures must never invite a duplicate Add.
     let notice: OrangeRewardNotice | null = null, rewardFailed = false, recentSaved = false;
     if (changed.value.fact) {
       try {
-        const reward = await rewardFoodEntryAdded(deps.wallet, changed.value.fact, rewardContext);
+        const { reward } = await deliverFoodEntryReward(deps.wallet, deps.nutrition, { fact: changed.value.fact, action: rewardContext });
         rewardFailed = !reward.ok;
         notice = createOrangeRewardNotice(reward, `food:${changed.value.fact.entryId}`);
       } catch { rewardFailed = true; }

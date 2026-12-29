@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChebuFit · Сроки разработки</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:clamp(18px,4vw,48px);background:#faf7f0;color:#29241e;font:16px/1.5 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;color:#944307;font-size:15px;flex-wrap:wrap;gap:12px}
+b{font-size:21px;letter-spacing:-.7px}b:before{content:'';display:inline-block;background:#ff851a;width:17px;height:17px;border-radius:60% 40% 55% 45%;margin-right:7px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.13;letter-spacing:-.045em;margin:.8em 0 .4em}
+p{max-width:78ch;margin:.5em 0 1.4em;color:#61594d}
+form{display:flex;flex-wrap:wrap;gap:15px 26px;background:white;border-radius:20px;padding:22px;border:1px solid #e8dfd3}
+label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+input,select{font:inherit;accent-color:#ba5100;cursor:pointer}
+input[type=checkbox]{height:21px;width:21px;margin:0;flex-shrink:0}
+select,input[type=date]{background:#faf7f0;border:1px solid #d6cec3;color:inherit;padding:9px;border-radius:10px;max-width:100%}
+label.field{display:grid;grid-template-rows:auto 1fr;gap:5px;font-weight:600;flex:1 1 190px}
+fieldset{display:flex;flex-wrap:wrap;width:100%;border:0;border-top:1px solid #e8dfd3;padding:10px 0 0;margin:0;gap:0 28px}
+section{margin:26px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+article{border:1px solid #e8dfd3;border-radius:20px;background:white;padding:20px}
+article:nth-child(2){background:#ffead0;border-color:#ffc78b}
+h2{font-size:18px;margin:0 0 8px;letter-spacing:-.02em}strong{font-size:40px;line-height:1.2;letter-spacing:-.04em}small{font-size:14px;display:block;color:#61594d}
+.track{margin:16px 0;height:10px;background:#eee7dd;border-radius:20px;overflow:hidden;display:flex}
+i{background:#e46d11}i+i{background:repeating-linear-gradient(120deg,#ffb66c 0 3px,#ffe0b9 3px 6px)}
+article:nth-child(2) .track{background:#fffaf1}
+a{color:#884109}footer{border-top:1px solid #dfd7cc;padding:16px 0}
+</style>
+<header><b>ChebuFit</b><span>План от 25 декабря 2026</span></header>
+<h1>Сколько осталось до релиза?</h1>
+<p>Закрыты спринты 1–5, <a href="SPRINT_7.md">7</a>, <a href="SPRINT_8.md">8</a> и <a href="SPRINT_9.md">9</a>. Материалы для iPhone и iPad готовы к просмотру. В оценку входят <a href="TESTFLIGHT.md">TestFlight</a>, подготовка к отправке и запас на исправления. TestFlight на паузе. Срок считайте с даты возобновления работ.</p>
+<form>
+<label class="field">Начало отсчёта<input id="start" type="date" value="2026-12-25"></label>
+<label class="field">Один спринт<select id="pace"><option value="1">1 неделя</option><option value="2">2 недели</option><option value="3">3 недели</option></select></label>
+<label class="field">Спринт 6 · TestFlight<select id="done"><option value="0">На паузе</option><option value="1">Уже закрыт</option></select></label>
+<fieldset>
+<label><input id="cloud" type="checkbox">Облако к TestFlight</label>
+<label><input id="watch" type="checkbox">Apple Watch к TestFlight</label>
+</fieldset>
+</form>
+<section aria-live="polite"></section>
+<p>Сплошная полоса показывает нижнюю оценку, штриховка — запас на проверки и доработку. Сроки указаны нарастающим итогом. Перенос облака или часов в первый релиз добавляет по 3–4 спринта к нему. Общий объём работы сохраняется.</p>
+<footer><h2>Как читать даты</h2>
+<p>Это ориентиры готовности сборок при непрерывной работе одной команды. Сроки проверки Apple, ожидание доступа к устройствам, праздники и паузы здесь не учтены. При закрытии текущего спринта задайте дату начала следующего.</p>
+<a href="RELEASE_PLAN.md">Состав каждого этапа</a></footer>
+<script>
+const field = id => document.getElementById(id);
+function calculate() {
+  const offset = Number(field('done').value);
+  const added = Number(field('cloud').checked) + Number(field('watch').checked);
+  const pace = Number(field('pace').value);
+  const start = field('start').valueAsNumber;
+  const day = weeks => new Date(start + weeks*7*86400000).toLocaleDateString('ru-RU', {timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+  const stages = [
+    ['TestFlight',1+3*added,1+4*added],
+    ['Для App Store',2+3*added,3+4*added],
+    ['Расширенная версия',11,17],
+  ];
+  document.querySelector('section').innerHTML = stages.map(([name,low,high]) => {
+    const min=low-offset, max=high-offset;
+    if (max===0) return '<article><h2>'+name+'</h2><strong>Готово</strong><small>Спринт 6 отмечен как закрытый</small></article>';
+    const range = (a,b,separator='–') => a===b ? a : a+separator+b;
+    const dates=Number.isFinite(start) ? range(day(min*pace),day(max*pace),' — ') : 'Выберите дату';
+    return '<article><h2>'+name+'</h2><strong>'+range(min,max)+'</strong> '+({one:'спринт',few:'спринта',many:'спринтов'})[new Intl.PluralRules('ru').select(max)]+
+      '<div class="track"><i style="width:'+min/20*100+'%"></i><i style="width:'+(max-min)/20*100+'%"></i></div>'+
+      '<div>Недель работы · '+range(min*pace,max*pace)+'</div><small>'+dates+'</small></article>';
+  }).join('');
+}
+document.querySelector('form').addEventListener('input', calculate);
+calculate();
+</script>
+</html>

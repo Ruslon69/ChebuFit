@@ -8,7 +8,9 @@ Save task screenshots and visual validation captures in
 other sensible `.artifacts/` subdirectories for temporary runtime scripts, logs,
 exports and validation output. Do not create `~/Desktop/ChebuFit-TaskXX` folders.
 
-`.artifacts/` is ignored local workspace storage; do not commit screenshots or
+`.artifacts/` is ignored local workspace storage and excluded from Metro through
+`metro.config.js`, so old exports and QA snapshots are not indexed as app source.
+Do not commit screenshots or
 temporary runtime artifacts. Source code, tests, documentation and production
 assets stay in their normal tracked locations. Preserve existing captures when
 organizing artifacts and never silently overwrite different files.
@@ -21,10 +23,10 @@ organizing artifacts and never silently overwrite different files.
 - `src/app` owns navigation and cross-domain screen composition. Feature screens
   live with their feature and are exposed through thin route wrappers. Future
   application composition will choose adapters and supply them to use cases.
-- `src/features/{onboarding,profile,nutrition,water,workouts,progress,rewards}` owns each
+- `src/features/{onboarding,profile,settings,nutrition,water,workouts,progress,rewards}` owns each
   product domain. `src/features/today` composes the daily overview presentation from
-  a typed `TodayViewModel` and remaining mock greeting/workout/weight fixture. The
-  route supplies real wallet, water and Nutrition diary totals through hooks. Successful water adds expose
+  a typed `TodayViewModel`. The route supplies the saved profile, current date,
+  wallet, water, Nutrition diary totals, and workout state through hooks. Successful water adds expose
   a persisted goal-crossing fact; composition processes rewards. Initial loading
   shows unavailable values, never fake zeroes.
 - `src/features/rewards/domain` owns pure event evaluation, configurable rewards,
@@ -42,6 +44,14 @@ organizing artifacts and never silently overwrite different files.
   calculations and targets. Its application layer owns correctable diary CRUD,
   versioned state, repository port and serialized service. See its README for
   precision, provider-neutral snapshots, serving extensions and reward boundaries.
+- `src/features/settings` owns the visibility of the Today weight card. Its
+  application hook subscribes both Today and Settings to one preference, stored
+  separately from measurements. Only the user's feedback text and the public
+  app name and version reach the system share sheet. No recipient is preset.
+- `src/features/profile` owns the local display name and profile screen.
+  Its pure application service owns validation and persistence contracts.
+  Application composition edits goals through the existing Nutrition and Water
+  services, keeping each section independently saveable.
 - `src/application` composes AsyncStorage wallet/water/nutrition adapters, services and React hooks,
   alongside application UI shared across routes such as the Quick Add preview modal. Keep it outside the file-based route directory.
 - `src/shared/ui` contains reusable, product-neutral React Native components.
@@ -131,7 +141,10 @@ ledger, and balance updates atomically. Local storage is not a security boundary
 The root renders a four-tab navigation shell and a separate onboarding placeholder.
 Shared visual primitives follow `DESIGN_SYSTEM.md`. The internal `src/development`
 showcase is reachable through a development-only route/header control, outside tabs.
-Today uses illustrative greeting/workout/weight data from `src/features/today/model/todayMock.ts`.
+Today uses its current local date/greeting and saved workout projection from
+`src/application/today/useTodayOverview.ts`. The display name comes from the local
+Profile service. Profile saves goals through the existing Water and Nutrition
+services. See `docs/PROJECT_STATUS.md` for current integration scope.
 Nutrition totals/targets/meals come from `src/application/nutrition/useDailyNutrition`,
 with only display rounding in the feature projection. No canonical nutrition
 aggregates remain in Today mocks. Nutrition seed/read/relaunch never grants oranges.
@@ -146,8 +159,12 @@ notice for the actual positive total. Presentation policy selects a brief micro
 toast for ordinary grants, or a compact CHEBU-07 celebration when newly granted
 welcome/milestone credits are present. Both are nonmodal and dismissible. Committed catalog food additions also use
 the existing meal/active-day/welcome reward producer. The store remains unconnected.
-Meals/history open existing tabs; workout/profile and Quick Add actions remain
-unconnected previews.
+Meals/history open existing tabs. Today workout navigation opens the active
+session or the saved-program list; it never starts a new workout implicitly.
+Quick Add connects food/barcode (explicit local date and editable suggested meal),
+250 ml water additions with the existing goal-reward producer, and the workouts
+tab. Profile remains a preview. Main Progress composes the public workout UI entry
+point in its route, rather than importing another feature screen into its domain.
 Water uses versioned daily records with integer ml and historical goal snapshots,
 separate from the wallet. Both use the existing AsyncStorage adapter pattern and
 serialize local operations; cross-device/feature atomicity is not provided. See
@@ -177,6 +194,7 @@ src/app/
   personal-food.tsx     /personal-food, create/edit local food; explicit date/meal
   exercises/index.tsx   /exercises, local exercise search and filters
   exercises/[id].tsx     /exercises/:id, stable-ID technique detail
+  profile.tsx           /profile, edit display name and goals
   onboarding.tsx        /onboarding, outside the tab shell
   design-system.tsx     development-only visual review, outside the tab shell
 ```
@@ -188,14 +206,12 @@ explicit loading state. Those guards must gate both tab routes and protected
 detail/modal routes, including incoming deep links. They do not replace backend
 authorization. No fake onboarding or authentication state is introduced now.
 
-Add profile/settings, product details, active workout,
-weight entry, and measurement entry as root stack routes when their
-features are built. For example, `product/[productId]` and `workout/[sessionId]`
-receive IDs; feature application operations load the data. Modal entry/scanner
-flows can set `presentation: 'modal'` on their root stack screen. Profile will open
-from the header/avatar, while scanner and quick-add actions will launch flows;
-none of these becomes a fifth tab. Create a nested stack inside a tab only when
-it needs its own navigation history.
+The Today header opens Profile in the root stack. Scanner and Quick Add are also
+outside the tab list. Add root stack routes for product details, weight entry,
+and measurement entry when those features are built. Detail routes receive IDs
+and their application operations load the data. Modal entry or scanner flows can
+set `presentation: 'modal'` on the root stack screen. Create a nested stack inside
+a tab only when it needs its own navigation history.
 
 Navigator headers and the in-flow tab bar own vertical safe areas; tab placeholders
 apply horizontal safe areas. Today and Nutrition own their top safe area with the navigator header
@@ -250,4 +266,34 @@ start EX-061. Compatible alternate slugs resolve to retained canonical ExerciseI
 and its detail route use it without storage or networking. Future templates should
 reference ExerciseId; historical sessions need appropriate snapshots/versioning.
 See `src/features/workouts/README.md` for taxonomy, content and future Watch/custom
-exercise boundaries. No workout builder or session logging exists yet.
+exercise boundaries. Workout builder, managed session logging and history/analytics are implemented;
+see its `WORKOUT_DOMAIN.md`, `ACTIVE_WORKOUT.md` and `HISTORY_UI.md`.
+
+## Workout completion rewards
+
+An explicit workout-completion command writes a `pendingCompletions` fact in
+the same revision and slot as the completed workout. The existing head pointer
+confirms both together. The fact contains the session ID, original completion
+instant and local calendar day, captured once and preserved across retries and
+timezone changes. Saves of historical/imported sessions, cancellation and reads
+never create a fact. The decoder rejects duplicate, orphaned or mismatched facts.
+
+The service publishes a fact after a confirmed live commit. Application
+composition also reads only pending facts when the app launches or returns to
+the foreground. It sends the existing wallet batch (workout, qualified active day,
+eligible welcome) with stable per-session event IDs. Wallet processing and delivery
+acknowledgement are separate, replay-safe operations; no cross-store atomicity is
+claimed. The workout snapshot removes a fact only after wallet confirmation.
+A replay with no new credits explicitly confirms the unchanged wallet to avoid
+retiring the fact on cached readback of a rejected native save.
+
+Only a confirmed positive batch shows a reward notice. If the wallet commit
+survives but the fact remains, startup confirms the same ledger and clears the
+fact without a second increment. Wallet failures leave the workout unchanged;
+summary/list feedback can retry the reward. If acknowledgement itself fails, the
+fact remains recoverable, and confirmed credits are not reported as a wallet error.
+Retiring a fact does not notify history/dashboard observers. The optional v1
+field is absent when empty; existing snapshots without facts need no migration
+or historical backfill. Older readers that reject unknown v1 fields cannot open a
+snapshot while this field is present. Food and water keep their separate existing
+commit behavior.

@@ -1,3 +1,4 @@
+import { workoutText } from '../model/workoutText';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens as t } from '../../../shared/theme/tokens';
@@ -7,7 +8,7 @@ import { Card } from '../../../shared/ui/Card';
 export function WorkoutError({ message }: { message: string }) {
   return <View style={styles.error} accessibilityLiveRegion="polite" testID="workout-error"><AppText variant="bodySecondary" tone="destructive" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>{message}</AppText></View>;
 }
-export function WorkoutConfirmation({ title, message, action, onConfirm, onCancel, busy = false, actionVariant = 'destructive', cancelLabel = 'Остаться' }: { title: string; message: string; action: string; onConfirm: () => void; onCancel: () => void; busy?: boolean; actionVariant?: ButtonProps['variant']; cancelLabel?: string }) {
+export function WorkoutConfirmation({ title, message, action, onConfirm, onCancel, busy = false, actionVariant = 'destructive', cancelLabel = workoutText("Остаться") }: { title: string; message: string; action: string; onConfirm: () => void; onCancel: () => void; busy?: boolean; actionVariant?: ButtonProps['variant']; cancelLabel?: string }) {
   const insets = useSafeAreaInsets();
   return <Modal transparent animationType="fade" onRequestClose={() => { if (!busy) onCancel(); }}>
     <View style={[styles.overlay, { paddingTop: insets.top + t.spacing.lg, paddingBottom: insets.bottom + t.spacing.lg }]}>

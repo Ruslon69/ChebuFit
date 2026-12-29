@@ -195,12 +195,38 @@ Run `npm run test:reward-feedback` for presentation classification/aggregation c
 ## Real Food Add producer
 
 Add Food composition rewards only a successful persisted user `entryAdded` fact.
-`src/application/rewards/foodEntryRewards.ts` batches meal → active day → eligible
-welcome using the current local **action day**, independently of the selected
+`src/application/rewards/foodEntryRewards.ts` batches meal → optional plan completion → active day → eligible
+welcome using the original local **action day**, independently of the selected
 diary date. Historical diary browsing cannot multiply today's logging rewards.
 Food and Water share the existing wallet identities, active-day and lifetime
-welcome guarantees. Corrections/deletes retain ledger history. No planned-meals
-reward is emitted. One root presentation host displays the existing micro or
+welcome guarantees. Corrections/deletes retain ledger history. An opted-in plan grants +1 once per local day when a committed Add
+fills the last missing selected meal on the same local day. The diary stores
+the completion flag on the pending Add for recovery, independent of later plan
+changes. Settings, backfills, edits, deletes and demo seed rows cannot trigger
+the plan reward. One root presentation host displays the existing micro or
 celebration notice after returning from selection; wallet persistence remains
-authoritative. A diary save and wallet batch are separate local commits; future
-reconciliation/outbox work remains documented, not implemented here.
+authoritative. The diary saves its pending Add fact and original action context
+with the entry. Application composition acknowledges that fact after a confirmed
+wallet outcome. Startup and foreground recovery retry pending additions using
+the original action day and stable event identities.
+
+## Durable workout completion delivery
+
+New explicit completions persist their pending fact with the workout in the
+same committed snapshot. Application composition delivers it immediately after
+confirmation or recovers it at startup/foreground. It sends workoutCompleted,
+activeDayQualified(completedWorkout) and eligible welcomeReward in one existing
+wallet batch. Default amounts and shared caps are unchanged. Event/source IDs are
+stable per saved session; retries preserve the original instant and local day.
+No facts are created when reading, browsing history, importing completed sessions
+or cancelling a workout.
+
+The fact is retired only after the wallet is confirmed. On a no-credit replay,
+workout delivery explicitly persists the unchanged wallet instead of trusting a
+possibly unconfirmed cache. A saved credit with a pending fact is safe to replay;
+no second increment is shown. Wallet errors leave the completed workout unchanged
+and permit a reward-only retry from the summary or workout list. Existing food and
+water reward behavior is unchanged.
+
+Validation: `npm run test:workout-rewards`; native cold-restart artifacts under
+`.artifacts/workout-recovery-2026-11-06/`.

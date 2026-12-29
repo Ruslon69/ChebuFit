@@ -39,11 +39,11 @@ export type NutritionSummary = Readonly<{
   meals: Readonly<Record<MealType, Nutrients>>;
   remaining: Nutrients;
 }>;
-export type DailyNutritionView = Readonly<{ diary: DailyNutritionDiary; targets: NutritionTargets; summary: NutritionSummary }>;
+export type DailyNutritionView = Readonly<{ diary: DailyNutritionDiary; targets: NutritionTargets; summary: NutritionSummary; plan?: Readonly<{ meals: readonly MealType[]; missing: readonly MealType[] }> }>;
 export type NutritionError = 'invalidQuantity' | 'invalidMeal' | 'invalidSnapshot' | 'invalidTargets' | 'invalidLocalDate'
   | 'invalidTimestamp' | 'invalidEntryId' | 'duplicateEntryId' | 'entryNotFound' | 'nutritionOverflow'
   | 'corruptData' | 'unsupportedSchema' | 'storageUnavailable' | 'resetDisabled';
 export type NutritionResult<T> = Readonly<{ ok: true; value: T }> | Readonly<{ ok: false; error: NutritionError }>;
-/** Future reward producers can consume this only after a real add commits. No producer is connected yet. */
-export type NutritionEntryAdded = Readonly<{ type: 'entryAdded'; entryId: NutritionEntryId; localDate: LocalDateKey; meal: MealType; occurredAt: string }>;
+/** A user Add produces this fact after the diary is saved. */
+export type NutritionEntryAdded = Readonly<{ type: 'entryAdded'; completedPlan?: true; entryId: NutritionEntryId; localDate: LocalDateKey; meal: MealType; occurredAt: string }>;
 export type NutritionChange = Readonly<{ entry: NutritionDiaryEntry | null; view: DailyNutritionView; fact: NutritionEntryAdded | null }>;

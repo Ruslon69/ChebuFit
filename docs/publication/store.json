@@ -1,0 +1,16 @@
+{
+  "ru": {
+    "name": "ChebuFit",
+    "subtitle": "Питание, вода и тренировки",
+    "keywords": "дневник,белки,жиры,углеводы,ккал,фитнес,замеры,вес",
+    "promo": "Запишите завтрак, добавьте воду и вернитесь к тренировке с того подхода, на котором остановились. Всё в одном дневнике.",
+    "description": "ChebuFit помогает вести дневник питания, воды и тренировок на iPhone или iPad. Начните без регистрации, выберите свои цели и отмечайте результаты в удобном темпе.\n\nПитание и вода\nСканируйте штрихкоды, ищите продукты по названию или добавляйте их вручную. Указывайте порции, следите за калориями, белками, жирами и углеводами. Выберите приёмы пищи для своего плана. Добавляйте воду по 250 мл с главного экрана.\n\nТренировки\nСоставьте программу из 60 упражнений с иллюстрациями. Записывайте подходы, пользуйтесь таймером отдыха и повторяйте тренировки из истории.\n\nПрогресс\nВносите вес и окружности, смотрите изменения на графиках. При желании скройте вес на главном экране.\n\nДневник работает без сети. Поиск по каталогу Open Food Facts требует интернета. Сверяйте сведения с упаковкой. У каждого устройства свой дневник. Записи между устройствами не синхронизируются. Язык можно поменять в настройках."
+  },
+  "en": {
+    "name": "ChebuFit",
+    "subtitle": "Food, water and workouts",
+    "keywords": "diary,calories,macros,hydration,fitness,measurements,weight,sets,reps,exercise,tracker",
+    "promo": "Log breakfast, add water and pick up your workout where you left off. Keep your daily routine in one diary.",
+    "description": "ChebuFit brings food, water and workouts together on your iPhone or iPad. Start without an account, choose your own goals and log your day at your own pace.\n\nMeals and water\nScan barcodes, search by name or create foods manually. Enter portions, track calories and macros, and choose the meals that count towards your daily plan. Add water in 250 ml portions from the Today screen.\n\nWorkouts\nBuild a routine from 60 illustrated exercises. Log sets, use the rest timer and repeat a workout from your history.\n\nProgress\nRecord weight and body measurements and follow changes on charts. You can hide your weight on the Today screen.\n\nYour diary works offline. Searching Open Food Facts requires an internet connection. Check nutrition details against the package. Each device has its own diary. Entries don’t sync between devices. Change the app language in Settings."
+  }
+}

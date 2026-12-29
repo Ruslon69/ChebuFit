@@ -1,19 +1,18 @@
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { DailyNutritionView, MealType, NutritionDiaryEntry } from '../domain/types';
 import { toNutritionOverview } from '../model/NutritionOverview';
-import { calorieGoalStatus, toDiaryMeals } from '../model/diaryPresentation';
+import { toDiaryMeals } from '../model/diaryPresentation';
 import type { NutritionCopy } from '../model/messages';
 import { AppText } from '../../../shared/ui/AppText';
 import { Card } from '../../../shared/ui/Card';
-import { ProgressBar } from '../../../shared/ui/ProgressBar';
+import { MacroSummary } from './MacroSummary';
 import { Icon } from '../../../shared/ui/Icon';
 import { tokens as t } from '../../../shared/theme/tokens';
 
 type CopyProps = { copy: NutritionCopy; number: (value: number, decimals?: number) => string };
 export function NutritionDailySummary({ view, copy, number }: CopyProps & { view: DailyNutritionView }) {
-  const { fontScale } = useWindowDimensions();
   const overview = toNutritionOverview(view);
-  const calorieStatus = calorieGoalStatus(view);
+  const calorieStatus = overview.calorieBalance;
   return (
     <Card>
       <View style={styles.summary} testID="nutrition-summary">
@@ -23,25 +22,12 @@ export function NutritionDailySummary({ view, copy, number }: CopyProps & { view
         </View>
         <View style={styles.remaining}>
           <AppText maxFontSizeMultiplier={t.accessibility.bodyTextScale} variant="label" tone="textSecondary">{copy[calorieStatus.kind]}</AppText>
-          <AppText maxFontSizeMultiplier={t.accessibility.headingTextScale} variant="sectionTitle">
-            {number(calorieStatus.energyCentiKcal / 100, calorieStatus.energyCentiKcal > 0 && calorieStatus.energyCentiKcal < 100 ? 2 : 0)} <AppText maxFontSizeMultiplier={t.accessibility.bodyTextScale} variant="bodySecondary" tone="textSecondary">{copy.kcal}</AppText>
+          <AppText maxFontSizeMultiplier={t.accessibility.headingTextScale} variant="sectionTitle" tone="primaryText">
+            {number(calorieStatus.kcal, 2)} <AppText maxFontSizeMultiplier={t.accessibility.bodyTextScale} variant="bodySecondary" tone="textSecondary">{copy.kcal}</AppText>
           </AppText>
         </View>
       </View>
-      <View style={styles.macros}>
-        {overview.macros.map(macro => (
-          <View key={macro.id} style={[styles.macro, fontScale >= 1.5 && { flexBasis: '100%' }]}>
-            <AppText maxFontSizeMultiplier={t.accessibility.bodyTextScale} variant="label" tone="textSecondary">{copy.macros[macro.id]}</AppText>
-            <AppText maxFontSizeMultiplier={t.accessibility.bodyTextScale} variant="label">
-              {number(macro.consumed)} <AppText maxFontSizeMultiplier={t.accessibility.bodyTextScale} variant="caption" tone="textSecondary">/ {number(macro.target)} {copy.grams}</AppText>
-            </AppText>
-            <ProgressBar
-              value={macro.target > 0 ? macro.consumed / macro.target : 0}
-              label={`${copy.macros[macro.id]}: ${number(macro.consumed)} / ${number(macro.target)} ${copy.grams}`}
-            />
-          </View>
-        ))}
-      </View>
+      <MacroSummary macros={overview.macros} number={number} copy={copy} scope="nutrition" />
     </Card>
   );
 }
@@ -87,9 +73,8 @@ export function MealSection({ meal, copy, number, onEdit, onAdd }: CopyProps & {
 }
 
 const styles = StyleSheet.create({
-  summary: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: t.spacing.lg },
-  remaining: { gap: t.spacing.xs }, macros: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.lg, marginTop: t.spacing.xxl },
-  macro: { flexGrow: 1, flexBasis: 0, minWidth: t.size.touchTarget + t.spacing.section, gap: t.spacing.sm },
+  summary: { marginBottom: t.spacing.lg, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: t.spacing.lg },
+  remaining: { gap: t.spacing.xs, alignItems: 'flex-end' },
   mealCard: { paddingHorizontal: t.spacing.xl, paddingVertical: t.spacing.md },
   mealHeader: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: t.spacing.sm, marginBottom: t.spacing.xs }, name: { flexGrow: 1 },
   foodRow: { flexDirection: 'row', alignItems: 'baseline', gap: t.spacing.md, paddingVertical: t.spacing.xs, minHeight: t.size.button, borderBottomWidth: t.stroke.thin, borderBottomColor: t.colors.divider },

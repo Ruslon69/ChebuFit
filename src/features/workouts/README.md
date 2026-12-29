@@ -19,6 +19,10 @@ result/skip/extra-set recording, rest timers, confirmation and restart recovery.
 See [Active Workout UI](ACTIVE_WORKOUT_UI.md) for screens, automatic startup
 recovery, raw input safety, finish/cancel summaries and native QA.
 
+See [Workout history and progress foundation](HISTORY_PROGRESS.md) for TASK 27.1
+read-only history/filtering, exact external-load analytics, personal-record rules
+and explicit repeat-workout application logic. The full history UI remains deferred.
+
 ## Architecture and permanent identity
 
 - `domain/exercise.ts`: platform-neutral Exercise, ExerciseId, catalog number,
@@ -284,3 +288,5 @@ are documented above and resolve to these same records.
 | EX-058 | russian-twist | Русские скручивания с медболом | Пресс и корпус |
 | EX-059 | farmers-walk | Фермерская прогулка | Пресс и корпус |
 | EX-060 | burpee | Берпи | Всё тело |
+
+TASK 27.2 adds the read-only [History and Progress UI](HISTORY_UI.md), local date filters, native charts and explicit repeat action.

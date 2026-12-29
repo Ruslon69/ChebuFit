@@ -2,6 +2,16 @@ import { isLocalDateKey, type LocalDateKey } from '../../../shared/utils/localCa
 import { entryNutrition, isMealType, quantityFromGrams } from '../domain/nutrition';
 import { mealTypes, type DailyNutritionView, type MealType } from '../domain/types';
 
+export type DiaryDates = { today: LocalDateKey; selected: LocalDateKey };
+
+// Follow the local day only when the user was looking at today. A timezone
+// change can also move the clock backwards, so clamp a now-future selection.
+export function syncDiaryDates(dates: DiaryDates, today: LocalDateKey): DiaryDates {
+  if (today === dates.today) return dates;
+  const selected = dates.selected === dates.today || dates.selected > today ? today : dates.selected;
+  return { today, selected };
+}
+
 /** UTC is used only for date-only arithmetic, never to infer a user's local day. */
 export function shiftDiaryDate(date: LocalDateKey, days: number): LocalDateKey {
   if (!isLocalDateKey(date) || !Number.isInteger(days)) throw new Error('Invalid calendar date');

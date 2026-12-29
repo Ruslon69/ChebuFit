@@ -1,0 +1,286 @@
+{
+  "commit": "6ea7dbb30b6d63838453c96e97ffc0238a65b936",
+  "records": {
+    "@chebufit/personal-foods/real": {
+      "schemaVersion": 1,
+      "mode": "real",
+      "foods": [
+        {
+          "name": "Йогурт QA",
+          "barcode": "2000000000008",
+          "nutrients": {
+            "energyCentiKcal": 9000,
+            "proteinMg": 5000,
+            "fatMg": 2000,
+            "carbsMg": 13000
+          },
+          "id": "legacy-1",
+          "createdAt": "2026-10-29T10:00:00.000Z",
+          "updatedAt": "2026-10-29T10:00:00.000Z"
+        }
+      ]
+    },
+    "@chebufit/water/real": {
+      "schemaVersion": 1,
+      "mode": "real",
+      "defaultGoalMl": 2125,
+      "demoSeed": null,
+      "dailyRecords": [
+        {
+          "localDate": "2026-10-29",
+          "consumedMl": 750,
+          "goalMl": 2125,
+          "createdAt": "2026-10-29T10:00:00.000Z",
+          "updatedAt": "2026-10-29T10:00:00.000Z"
+        }
+      ]
+    },
+    "@chebufit/nutrition/real": {
+      "schemaVersion": 1,
+      "mode": "real",
+      "targets": {
+        "energyCentiKcal": 210000,
+        "proteinMg": 100000,
+        "fatMg": 60000,
+        "carbsMg": 250000
+      },
+      "developmentSeed": null,
+      "diaries": [
+        {
+          "localDate": "2026-10-29",
+          "entries": [
+            {
+              "id": "legacy-2",
+              "localDate": "2026-10-29",
+              "meal": "breakfast",
+              "food": {
+                "foodId": "legacy-1",
+                "name": "Йогурт QA",
+                "source": {
+                  "provider": "custom",
+                  "externalId": "legacy-1",
+                  "barcode": "2000000000008"
+                },
+                "basis": "per100g",
+                "nutrients": {
+                  "energyCentiKcal": 9000,
+                  "proteinMg": 5000,
+                  "fatMg": 2000,
+                  "carbsMg": 13000
+                }
+              },
+              "quantity": {
+                "unit": "g",
+                "milliGrams": 150000
+              },
+              "createdAt": "2026-10-29T10:00:00.000Z",
+              "updatedAt": "2026-10-29T10:00:00.000Z"
+            }
+          ],
+          "createdAt": "2026-10-29T10:00:00.000Z",
+          "updatedAt": "2026-10-29T10:00:00.000Z"
+        }
+      ]
+    },
+    "@chebufit/orange-wallet/real": {
+      "schemaVersion": 1,
+      "seed": {
+        "kind": "none",
+        "amount": 0
+      },
+      "ledger": [
+        {
+          "kind": "credit",
+          "grant": {
+            "grantId": "reward:[\"rewards-v1\",\"mealLogged\",\"2026-10-29\"]",
+            "rewardIdentity": "[\"rewards-v1\",\"mealLogged\",\"2026-10-29\"]",
+            "eventId": "legacy-breakfast",
+            "eventType": "mealLogged",
+            "localDay": "2026-10-29",
+            "localWeek": "2026-10-26",
+            "amount": 2,
+            "grantedAt": "2026-10-29T10:00:00.000Z"
+          }
+        }
+      ],
+      "createdAt": "2026-10-29T10:00:00.000Z",
+      "updatedAt": "2026-10-29T10:00:00.000Z"
+    },
+    "@chebufit/workouts/real/head": {
+      "schemaVersion": 1,
+      "slot": "a",
+      "revision": 3,
+      "previous": {
+        "slot": "b",
+        "revision": 2
+      }
+    },
+    "@chebufit/workouts/real/a": {
+      "schemaVersion": 1,
+      "mode": "real",
+      "revision": 3,
+      "units": {
+        "weight": "g",
+        "duration": "ms",
+        "distance": "mm"
+      },
+      "templates": [
+        {
+          "id": "routine",
+          "name": "Тест дома",
+          "exercises": [
+            {
+              "id": "row",
+              "exerciseId": "push-up",
+              "order": 0,
+              "plannedSets": [
+                {
+                  "id": "planned",
+                  "order": 0,
+                  "targetReps": 10
+                }
+              ]
+            }
+          ],
+          "createdAt": "2026-10-29T10:00:00.000Z",
+          "updatedAt": "2026-10-29T10:00:00.000Z"
+        }
+      ],
+      "sessions": [
+        {
+          "id": "old-session",
+          "name": "Тест дома",
+          "templateId": "routine",
+          "startedAt": "2026-10-29T10:00:00.000Z",
+          "status": "inProgress",
+          "exercises": [
+            {
+              "id": "legacy-3",
+              "exerciseId": "push-up",
+              "order": 0,
+              "sets": [
+                {
+                  "id": "old-result",
+                  "order": 0,
+                  "reps": 12,
+                  "completedAt": "2026-10-29T10:01:00.000Z"
+                }
+              ],
+              "plannedSets": [
+                {
+                  "id": "planned",
+                  "order": 0,
+                  "targetReps": 10
+                }
+              ],
+              "trackingType": "reps"
+            }
+          ],
+          "execution": {
+            "schemaVersion": 1,
+            "restDuration": 90000,
+            "timer": {
+              "id": "old-result",
+              "duration": 90000,
+              "startedAt": "2026-10-29T10:01:00.000Z",
+              "updatedAt": "2026-10-29T10:01:00.000Z",
+              "status": "running",
+              "endsAt": "2026-10-29T10:02:30.000Z"
+            },
+            "exercises": [
+              {
+                "exerciseInstanceId": "legacy-3",
+                "sets": [
+                  {
+                    "id": "planned",
+                    "order": 0,
+                    "source": "planned",
+                    "status": "completed",
+                    "resultSetId": "old-result"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "deletedTemplateIds": []
+    },
+    "@chebufit/workouts/real/b": {
+      "schemaVersion": 1,
+      "mode": "real",
+      "revision": 2,
+      "units": {
+        "weight": "g",
+        "duration": "ms",
+        "distance": "mm"
+      },
+      "templates": [
+        {
+          "id": "routine",
+          "name": "Тест дома",
+          "exercises": [
+            {
+              "id": "row",
+              "exerciseId": "push-up",
+              "order": 0,
+              "plannedSets": [
+                {
+                  "id": "planned",
+                  "order": 0,
+                  "targetReps": 10
+                }
+              ]
+            }
+          ],
+          "createdAt": "2026-10-29T10:00:00.000Z",
+          "updatedAt": "2026-10-29T10:00:00.000Z"
+        }
+      ],
+      "sessions": [
+        {
+          "id": "old-session",
+          "name": "Тест дома",
+          "templateId": "routine",
+          "startedAt": "2026-10-29T10:00:00.000Z",
+          "status": "inProgress",
+          "exercises": [
+            {
+              "id": "legacy-3",
+              "exerciseId": "push-up",
+              "order": 0,
+              "sets": [],
+              "plannedSets": [
+                {
+                  "id": "planned",
+                  "order": 0,
+                  "targetReps": 10
+                }
+              ],
+              "trackingType": "reps"
+            }
+          ],
+          "execution": {
+            "schemaVersion": 1,
+            "restDuration": 90000,
+            "timer": null,
+            "exercises": [
+              {
+                "exerciseInstanceId": "legacy-3",
+                "sets": [
+                  {
+                    "id": "planned",
+                    "order": 0,
+                    "source": "planned",
+                    "status": "pending"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "deletedTemplateIds": []
+    }
+  }
+}

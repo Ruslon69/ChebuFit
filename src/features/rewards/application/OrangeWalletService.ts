@@ -41,7 +41,7 @@ export function createOrangeWalletService(repository: OrangeWalletRepository, op
     return { ok: true, value: { state: loaded.value ?? createInitialWallet(repository.mode, options.now()), missing: loaded.value === null } } as const;
   };
 
-  const processRewardEvents = (input: RewardBatchInput): Promise<WalletResult<RewardBatchResult>> => serial(async () => {
+  const processRewardEvents = (input: RewardBatchInput, policy?: Readonly<{ confirmNoCredit: boolean }>): Promise<WalletResult<RewardBatchResult>> => serial(async () => {
     const loaded = await read();
     if (!loaded.ok) return loaded;
     const { state } = loaded.value;
@@ -58,7 +58,16 @@ export function createOrangeWalletService(repository: OrangeWalletRepository, op
       results.push(result);
       if (result.granted) { credits.push(result.grant); history.push(result.grant); balance = result.newBalance; }
     }
-    if (!credits.length) return { ok: true, value: { results, amount: 0, wallet: initial.value } };
+    if (!credits.length) {
+      if (policy?.confirmNoCredit) {
+        // A rejected native save can still update AsyncStorage's in-process cache.
+        // A durable delivery must not be retired on cached readback alone.
+        const confirmed = await repository.save(state);
+        if (!confirmed.ok) return confirmed;
+        publish(initial.value);
+      }
+      return { ok: true, value: { results, amount: 0, wallet: initial.value } };
+    }
     const updated = {
       ...state, ledger: [...state.ledger, ...credits.map(grant => ({ kind: 'credit', grant } as const))],
       updatedAt: Date.parse(now) < Date.parse(state.updatedAt) ? state.updatedAt : now,

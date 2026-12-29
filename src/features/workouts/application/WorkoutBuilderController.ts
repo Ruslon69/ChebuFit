@@ -1,3 +1,4 @@
+import { workoutText } from '../model/workoutText';
 import { createWorkoutTemplate, addTemplateExercise, removeTemplateExercise, reorderTemplateExercises, addPlannedSet, removePlannedSet, type WorkoutExerciseLookup } from '../domain/workoutOperations';
 import { failure, immutable, type WorkoutResult, type WorkoutTemplate } from '../domain/workout';
 import { builderDraft, draftFingerprint, setInputs, validateBuilder, workoutErrorMessage, type BuilderDraft, type BuilderErrors, type TargetField, type WorkoutFailure } from '../model/workoutBuilder';
@@ -13,7 +14,15 @@ export function createWorkoutBuilderController(service: Service, catalog: Workou
   const listeners = new Set<() => void>();
   const publish = (patch: Partial<BuilderSnapshot>) => { state = immutable({ ...state, ...patch }); for (const listener of listeners) listener(); };
   const editable = () => state.status === 'ready' && !state.busy && !state.saved;
-  const changed = (draft: BuilderDraft) => publish({ draft, dirty: draftFingerprint(draft) !== initial, errors: {} });
+  const changed = (draft: BuilderDraft, editedKey?: string) => {
+    // Keep feedback on untouched fields, including when their exercise moves.
+    const errors = Object.fromEntries(Object.entries(state.errors).filter(([key]) => {
+      if (key === 'form' || key === editedKey) return false;
+      if (key === 'name' || key === 'description') return true;
+      return Object.prototype.hasOwnProperty.call(draft.inputs, key.slice(0, key.lastIndexOf('.')));
+    }));
+    publish({ draft, dirty: draftFingerprint(draft) !== initial, errors });
+  };
   const update = (operation: (draft: BuilderDraft, now: string) => WorkoutResult<WorkoutTemplate>) => {
     if (!editable() || !state.draft) return;
     const result = operation(state.draft, options.now());
@@ -31,17 +40,17 @@ export function createWorkoutBuilderController(service: Service, catalog: Workou
         const result = options.id ? await service.loadTemplate(options.id) : await service.listTemplates();
         if (request !== generation) return;
         if (!result.ok) { publish({ status: 'failed', blocked: result.error === 'writeUncertain', error: workoutErrorMessage(result.error, 'load'), failure: result }); return; }
-        if (options.id && !result.value) { publish({ status: 'missing', error: 'Тренировка не найдена.', failure: failure('notFound') }); return; }
-        const created = options.id ? null : createWorkoutTemplate({ id: options.nextId(), name: 'Новая тренировка', createdAt: options.now() });
-        if (created && !created.ok) { publish({ status: 'failed', error: 'Проверьте дату устройства и попробуйте снова.', failure: created }); return; }
+        if (options.id && !result.value) { publish({ status: 'missing', error: workoutText("Тренировка не найдена."), failure: failure('notFound') }); return; }
+        const created = options.id ? null : createWorkoutTemplate({ id: options.nextId(), name: workoutText("Новая тренировка"), createdAt: options.now() });
+        if (created && !created.ok) { publish({ status: 'failed', error: workoutText("Проверьте дату устройства и попробуйте снова."), failure: created }); return; }
         previous = options.id ? result.value as WorkoutTemplate : null;
         const draft = builderDraft(previous ?? (created as { ok: true; value: WorkoutTemplate }).value, !options.id);
         initial = draftFingerprint(draft); publish({ status: 'ready', draft, dirty: false, errors: {}, error: null, failure: null });
       } catch { if (request === generation) publish({ status: 'failed', error: workoutErrorMessage('storageUnavailable', 'load'), failure: failure('storageUnavailable') }); }
     },
-    text(field: 'name' | 'description', value: string) { if (editable() && state.draft) changed({ ...state.draft, [field]: value }); },
+    text(field: 'name' | 'description', value: string) { if (editable() && state.draft) changed({ ...state.draft, [field]: value }, field); },
     target(setId: string, field: TargetField, value: string) {
-      if (editable() && state.draft?.inputs[setId]) changed({ ...state.draft, inputs: { ...state.draft.inputs, [setId]: { ...state.draft.inputs[setId], [field]: value } } });
+      if (editable() && state.draft?.inputs[setId]) changed({ ...state.draft, inputs: { ...state.draft.inputs, [setId]: { ...state.draft.inputs[setId], [field]: value } } }, `${setId}.${field}`);
     },
     addExercises(ids: readonly string[]) {
       update((draft, now) => {

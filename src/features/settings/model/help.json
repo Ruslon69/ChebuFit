@@ -1,0 +1,134 @@
+{
+  "ru": {
+    "support": {
+      "title": "Помощь",
+      "intro": "Как вести дневник и что делать, если что-то пошло не так",
+      "items": [
+        [
+          "Где изменить цели?",
+          "Откройте настройки → «Профиль и цели». Укажите объём воды и цели питания. Отметьте приёмы пищи, которые хотите записывать каждый день. За заполненный сегодня план вы получите один апельсин."
+        ],
+        [
+          "Как записать продукт без интернета?",
+          "В «Питании» выберите день и приём пищи. Найдите сохранённый продукт или нажмите «Создать продукт» и внесите значения с упаковки. Укажите порцию и добавьте продукт в дневник."
+        ],
+        [
+          "Что делать, если сканер не находит продукт?",
+          "Сверьте цифры под штрихкодом. Выберите «Ввести код вручную» или «Искать по названию». Для камеры проверьте доступ в настройках iPhone. Поиск по названию и создание продукта работают без камеры."
+        ],
+        [
+          "Как вернуться к тренировке?",
+          "Откройте «Тренировки» → «Продолжить тренировку». Проверьте черновик и запишите подход. Если сохранение не подтвердилось, перезапустите приложение и сверьте историю перед повторным вводом."
+        ],
+        [
+          "Как скрыть вес?",
+          "В настройках выключите «Показывать вес». Замеры останутся в разделе «Прогресс». Скрытие веса не удаляет записи."
+        ],
+        [
+          "Как сообщить об ошибке?",
+          "В настройках опишите шаги и ожидаемый результат в поле «Обратная связь». Нажмите «Поделиться отзывом» и выберите получателя. Прямой почты поддержки пока нет. Не включайте в сообщение данные о здоровье."
+        ]
+      ]
+    },
+    "privacy": {
+      "title": "Конфиденциальность",
+      "intro": "Что хранится на iPhone и когда ChebuFit обращается к сети",
+      "items": [
+        [
+          "Ваш дневник",
+          "ChebuFit работает без аккаунта. Имя, цели, питание, вода, личные продукты и недавние выборы, замеры, программы, черновики, история тренировок, награды и настройки хранятся на устройстве. Они нужны для расчёта показателей и продолжения работы. У ChebuFit нет сервера синхронизации, рекламных трекеров или встроенной аналитики поведения."
+        ],
+        [
+          "Поиск продуктов",
+          "При отправке запроса по названию его текст передаётся в Open Food Facts. Штрихкод сначала проверяется среди ваших продуктов. Если совпадения нет, код передаётся в Open Food Facts. Это относится и к коду, введённому вручную. Не вводите личные данные в поиск."
+        ],
+        [
+          "Что видит внешний сервис",
+          "Сервис получает сетевой адрес, заголовок с версией приложения и параметры поиска, включая языки названий. При запросе по коду указывается рынок NL, заданный в приложении, без определения вашего местоположения. Имя, цели, замеры и содержимое дневника в запрос не входят. Срок хранения запросов определяет Open Food Facts. Для работы без внешнего поиска создавайте продукты вручную."
+        ],
+        [
+          "Камера",
+          "Сканер распознаёт штрихкоды на устройстве. ChebuFit не сохраняет и не отправляет кадры камеры. Разрешение можно отозвать в настройках конфиденциальности iPhone. Для записи продуктов вручную оно не требуется."
+        ],
+        [
+          "Отзывы и ссылки",
+          "В меню отправки попадают только ваш текст, название и версия приложения. Вы выбираете приложение и получателя. При открытии внешних ссылок и отправке сообщений действуют правила выбранного сервиса. Уже отправленные сообщения удаляются у получателя отдельно."
+        ],
+        [
+          "Хранение и удаление",
+          "Записи остаются на устройстве, пока вы их не удалите или не удалите приложение. Питание и замеры можно исправлять и удалять в дневнике. Чтобы удалить все локальные данные, выберите «Удалить приложение» в iOS. Выгрузка сохраняет данные. Резервными копиями управляет iOS согласно вашим настройкам. Без резервной копии восстановление после удаления может быть невозможно."
+        ],
+        [
+          "Вопросы о данных",
+          "Откройте раздел «Помощь» в настройках. Прямой адрес для обращений пока не подключён. Не отправляйте дневник или личные показатели через публичные каналы."
+        ]
+      ]
+    }
+  },
+  "en": {
+    "support": {
+      "title": "Help",
+      "intro": "How to use your diary and solve common problems",
+      "items": [
+        [
+          "Where can I change my goals?",
+          "Open Settings → Profile and goals. Set your water and nutrition targets and choose the meals you want to log each day. Complete your plan today to earn one orange."
+        ],
+        [
+          "How do I log food offline?",
+          "In Nutrition, pick a date and a meal. Choose a saved food or tap Create food and enter the values from the package. Set your portion and add it to your diary."
+        ],
+        [
+          "What if the scanner can’t find a food?",
+          "Check the digits below the barcode. Enter the code manually or search by name. Check camera access in iPhone settings. You can search by name and create foods without using the camera."
+        ],
+        [
+          "How do I resume a workout?",
+          "Open Workouts → Resume workout. Check your draft and log the set. If you did not get a save confirmation, restart the app and check your history before entering results again."
+        ],
+        [
+          "How do I hide my weight?",
+          "In Settings, turn off Show weight. Your measurements stay in Progress. Hiding your weight leaves your records intact."
+        ],
+        [
+          "How do I report a problem?",
+          "In Settings, use Feedback to describe your steps and what you expected. Tap Share feedback and choose a recipient. A direct support inbox is not available yet. Leave health details out of your message."
+        ]
+      ]
+    },
+    "privacy": {
+      "title": "Privacy",
+      "intro": "What stays on your iPhone and when ChebuFit uses the internet",
+      "items": [
+        [
+          "Your diary",
+          "ChebuFit works without an account. Your name, goals, meals, water, personal and recently selected foods, measurements, workout plans, drafts, history, rewards and preferences stay on your device. They let the app calculate totals and resume your activities. ChebuFit has no sync server, advertising trackers or built-in behaviour analytics."
+        ],
+        [
+          "Finding food",
+          "When you submit a name search, ChebuFit sends the search text to Open Food Facts. Barcode lookup checks your personal foods first. If there is no match, the code goes to Open Food Facts. This includes manually entered barcodes. Keep personal information out of searches."
+        ],
+        [
+          "What the service receives",
+          "The service sees your IP address, a header with the app version and search parameters including preferred languages. Barcode requests include the preset NL market code without detecting your location. Requests exclude your name, goals, measurements and diary entries. Open Food Facts determines how long it keeps requests. Create foods manually to avoid external searches."
+        ],
+        [
+          "Camera",
+          "The scanner reads barcodes on your device. ChebuFit does not store or upload camera frames. You can revoke camera access in iPhone privacy settings. Manual entry works without camera access."
+        ],
+        [
+          "Feedback and links",
+          "Only your text, the app name and version go to the share sheet. You choose the app and recipient. Their policies apply when you open links or send messages. To remove an already sent message, contact the recipient separately."
+        ],
+        [
+          "Storage and deletion",
+          "Records remain on your device until you delete them or delete the app. You can edit and delete food entries and measurements in your diary. To erase all local app data, choose Delete App in iOS. Offloading keeps the data. iOS manages backups according to your settings. Without a backup you may be unable to restore a deleted diary."
+        ],
+        [
+          "Questions about your data",
+          "Open Help in Settings. A direct contact address is not available yet. Keep your diary and personal measurements out of public channels."
+        ]
+      ]
+    }
+  }
+}

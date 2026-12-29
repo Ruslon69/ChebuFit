@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { mascotAssets } from '../../../shared/assets/mascot';
+import { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ActivityIndicator, AppState, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Pressable, StyleSheet, View } from 'react-native';
 import { nutritionService } from '../../../application/nutrition/nutrition';
 import { useNutritionDiary } from '../../../application/nutrition/useNutritionDiary';
-import { appConfig } from '../../../shared/config/app';
+import { useLocale } from '../../../shared/i18n/useMessages';
 import { getLocalDateKey } from '../../../shared/utils/localCalendar';
 import { Screen } from '../../../shared/ui/Screen';
 import { AppText } from '../../../shared/ui/AppText';
@@ -12,30 +13,46 @@ import { Button } from '../../../shared/ui/Button';
 import { Card } from '../../../shared/ui/Card';
 import { tokens as t } from '../../../shared/theme/tokens';
 import type { NutritionDiaryEntry } from '../domain/types';
-import { addFoodRoute, shiftDiaryDate, toDiaryMeals } from '../model/diaryPresentation';
+import { addFoodRoute, shiftDiaryDate, syncDiaryDates, toDiaryMeals } from '../model/diaryPresentation';
 import { getNutritionMessages, nutritionFormatters } from '../model/messages';
 import { MealSection, NutritionDailySummary } from './DiaryContent';
 import { NutritionEntryEditor } from './NutritionEntryEditor';
 
 export function NutritionScreen() {
-  const router = useRouter(), locale = appConfig.defaultLocale;
+  const router = useRouter(), locale = useLocale();
   const copy = getNutritionMessages(locale), format = nutritionFormatters(locale);
-  const [today, setToday] = useState(() => getLocalDateKey(new Date()));
-  const [selectedDate, setSelectedDate] = useState(today), [editing, setEditing] = useState<NutritionDiaryEntry | null>(null);
-  const syncDate = useCallback(() => {
-    const current = getLocalDateKey(new Date());
-    setSelectedDate(selected => selected === today || selected > current ? current : selected);
-    setToday(current);
-  }, [today]);
-  useFocusEffect(useCallback(() => { syncDate(); }, [syncDate]));
-  useEffect(() => { const sub = AppState.addEventListener('change', value => { if (value === 'active') syncDate(); }); return () => sub.remove(); }, [syncDate]);
+  const [dates, setDates] = useState(() => {
+    const today = getLocalDateKey(new Date());
+    return { today, selected: today };
+  });
+  const { today, selected: selectedDate } = dates;
+  const [editing, setEditing] = useState<NutritionDiaryEntry | null>(null);
+  useFocusEffect(useCallback(() => {
+    const sync = () => {
+      const current = getLocalDateKey(new Date());
+      setDates(previous => syncDiaryDates(previous, current));
+    };
+    sync();
+    const timer = setInterval(sync, 30000);
+    const sub = AppState.addEventListener('change', value => { if (value === 'active') sync(); });
+    return () => { clearInterval(timer); sub.remove(); };
+  }, []));
   const { state, refresh } = useNutritionDiary(selectedDate);
   const meals = useMemo(() => state.view ? toDiaryMeals(state.view) : [], [state.view]);
-  const changeDate = (date: typeof today) => { setEditing(null); setSelectedDate(date); };
+  const plan = selectedDate === today ? state.view?.plan : undefined;
+  const addFood = (meal: NutritionDiaryEntry['meal']) => {
+    const current = syncDiaryDates(dates, getLocalDateKey(new Date()));
+    router.push(addFoodRoute(current.selected, meal));
+  };
+  const changeDate = (date: typeof today) => {
+    setEditing(null);
+    setDates(syncDiaryDates({ today, selected: date }, getLocalDateKey(new Date())));
+  };
   return (
     <>
       <Screen scroll edges={['top', 'left', 'right']} contentContainerStyle={styles.content} testID="nutrition-screen">
         <View style={styles.title}>
+          <Image accessible={false} resizeMode="contain" source={mascotAssets.nutrition} style={styles.mascot} />
           <AppText maxFontSizeMultiplier={t.accessibility.headingTextScale} variant="pageTitle" style={styles.flex}>{copy.title}</AppText>
           <IconButton icon="home" variant="ghost" label={copy.overview} onPress={() => router.navigate('/')} testID="nutrition-overview" />
         </View>
@@ -76,11 +93,24 @@ export function NutritionScreen() {
         ) : (
           <>
             <NutritionDailySummary view={state.view} copy={copy} number={format.number} />
+            {plan && <Card testID="nutrition-plan">
+              <View style={styles.meals}>
+                <View style={styles.title}>
+                  <AppText variant="cardTitle" style={styles.flex}>{copy.plan}</AppText>
+                  <IconButton icon="edit" label={copy.planEdit} variant="ghost" onPress={() => router.push('/profile')} />
+                </View>
+                <AppText tone={plan.missing.length ? 'textSecondary' : 'success'} accessibilityLiveRegion="polite">
+                  {plan.missing.length ? copy.planCount(plan.meals.length - plan.missing.length, plan.meals.length) : copy.planDone}
+                </AppText>
+                {plan.missing.map(meal => <Button key={meal} label={copy.planAdd(copy.meals[meal])} variant="secondary"
+                  testID={'plan-add-' + meal} onPress={() => addFood(meal)} />)}
+              </View>
+            </Card>}
             <View style={styles.meals}>
               {meals.map(meal => (
                 <MealSection
                   key={meal.meal} meal={meal} copy={copy} number={format.number} onEdit={setEditing}
-                  onAdd={value => router.push(addFoodRoute(selectedDate, value))}
+                  onAdd={addFood}
                 />
               ))}
             </View>
@@ -89,7 +119,7 @@ export function NutritionScreen() {
       </Screen>
       {editing && (
         <NutritionEntryEditor
-          key={editing.id} entry={editing} copy={copy} onClose={() => setEditing(null)}
+          key={editing.id} entry={editing} dateLabel={format.date(editing.localDate, today)} copy={copy} onClose={() => setEditing(null)}
           onSave={async (quantityGrams, meal) => (await nutritionService.updateEntryDetails(editing.localDate, editing.id, { quantityGrams, meal })).ok}
           onDelete={async () => (await nutritionService.deleteEntry(editing.localDate, editing.id)).ok}
         />
@@ -99,7 +129,8 @@ export function NutritionScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: t.spacing.md }, title: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }, flex: { flex: 1 },
+  mascot: { width: 60, height: 64 },
+  content: { paddingTop: t.spacing.md, gap: t.spacing.md }, title: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }, flex: { flex: 1 },
   dates: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.xs, marginBottom: t.spacing.none },
   dateLabel: { flex: 1, minHeight: t.size.touchTarget, justifyContent: 'center', gap: t.spacing.xs },
   meals: { gap: t.spacing.md }, loading: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }, error: { gap: t.spacing.lg },

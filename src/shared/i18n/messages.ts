@@ -4,13 +4,10 @@ type Messages = {
     nutrition: string;
     workouts: string;
     progress: string;
-    onboarding: string;
     designSystem: string;
   };
   development: {
     screenSubtitle: string;
-    onboardingSubtitle: string;
-    continueToApp: string;
   };
   quickAdd: {
     open: string;
@@ -18,6 +15,8 @@ type Messages = {
     title: string;
     subtitle: string;
     actionHint: string;
+    waterSaved: string;
+    saveError: string;
     actions: Record<'food' | 'barcode' | 'water' | 'workout' | 'weight' | 'measurement', string>;
   };
 };
@@ -26,33 +25,29 @@ const translations = {
   en: {
     quickAdd: {
       open: 'Quick add', close: 'Close quick add', title: 'Quick add',
-      subtitle: 'Choose an action for your day.', actionHint: 'This action is not available yet.',
-      actions: { food: 'Add food', barcode: 'Scan a product', water: 'Add water', workout: 'Add a workout', weight: 'Add weight', measurement: 'Add a measurement' },
+      subtitle: 'Choose an action for your day.', actionHint: 'Open this action.', waterSaved: 'Added 250 ml of water', saveError: 'Could not save water. Please try again.',
+      actions: { food: 'Add food', barcode: 'Scan a product', water: '+250 ml of water', workout: 'My workouts', weight: 'Add weight', measurement: 'Add a measurement' },
     },
     navigation: {
       today: 'Today', nutrition: 'Nutrition', workouts: 'Workouts',
-      progress: 'Progress', onboarding: 'Welcome', designSystem: 'Design system',
+      progress: 'Progress', designSystem: 'Design system',
     },
     development: {
       screenSubtitle: 'This section is under development.',
-      onboardingSubtitle: 'Onboarding will be introduced here.',
-      continueToApp: 'Continue to the app',
     },
   },
   ru: {
     quickAdd: {
       open: 'Быстро добавить', close: 'Закрыть быстрые действия', title: 'Быстро добавить',
-      subtitle: 'Всё нужное для вашего дня.', actionHint: 'Действие пока недоступно.',
-      actions: { food: 'Добавить еду', barcode: 'Сканировать продукт', water: 'Добавить воду', workout: 'Добавить тренировку', weight: 'Добавить вес', measurement: 'Добавить замер' },
+      subtitle: 'Всё нужное для вашего дня.', actionHint: 'Открыть действие.', waterSaved: 'Добавлено 250 мл воды', saveError: 'Не удалось сохранить воду. Попробуйте ещё раз.',
+      actions: { food: 'Добавить еду', barcode: 'Сканировать продукт', water: '+250 мл воды', workout: 'Мои тренировки', weight: 'Добавить вес', measurement: 'Добавить замер' },
     },
     navigation: {
       today: 'Сегодня', nutrition: 'Питание', workouts: 'Тренировки',
-      progress: 'Прогресс', onboarding: 'Знакомство', designSystem: 'Дизайн-система',
+      progress: 'Прогресс', designSystem: 'Дизайн-система',
     },
     development: {
       screenSubtitle: 'Раздел находится в разработке.',
-      onboardingSubtitle: 'Здесь появится первоначальная настройка.',
-      continueToApp: 'Перейти к приложению',
     },
   },
 } satisfies Record<string, Messages>;

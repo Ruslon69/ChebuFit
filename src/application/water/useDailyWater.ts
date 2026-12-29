@@ -1,57 +1,45 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import type { DailyWaterRecord, LocalDateKey, WaterError } from '../../features/water';
+import type { DailyWaterRecord } from '../../features/water';
+import { waterDisplayForDay, waterDisplayResult, type WaterDisplay } from '../../features/water/model/dailyWater';
 import { getLocalDateKey } from '../../shared/utils/localCalendar';
 import { waterService } from './water';
 
-type GoalCrossing = Readonly<{ localDate: LocalDateKey; occurredAt: string }>;
+const today = () => getLocalDateKey(new Date());
 
-/** Composition only: the feature owns quantities; the caller owns reward orchestration. */
-export function useDailyWater(onGoalCrossed: (fact: GoalCrossing) => void) {
-  const [record, setRecord] = useState<DailyWaterRecord | null>(null);
-  const [error, setError] = useState<WaterError | null>(null);
+export function useDailyWater() {
+  const [state, setState] = useState<WaterDisplay | null>(null);
   const mounted = useRef(false);
   const accept = useCallback((next: DailyWaterRecord) => {
-    if (mounted.current && next.localDate === getLocalDateKey(new Date())) { setRecord(next); setError(null); }
+    if (mounted.current) setState(current => waterDisplayResult(current, today(), next.localDate, next));
   }, []);
-  const refresh = useCallback(async () => {
-    const localDate = getLocalDateKey(new Date());
-    setRecord(current => current?.localDate === localDate ? current : null);
-    const result = await waterService.getDay(localDate);
-    if (!result.ok && mounted.current) { setError(result.error); if (__DEV__) console.warn('[Water] Could not load daily record:', result.error); }
+  const run = useCallback(async (operation: 'read' | 'add' | 'remove', amountMl = 0) => {
+    const day = today();
+    setState(current => waterDisplayForDay(current, day));
+    // Successful reads and writes are published in order by WaterService.
+    const result = await (operation === 'read' ? waterService.getDay(day)
+      : operation === 'add' ? waterService.addWater(amountMl, day) : waterService.removeWater(amountMl, day));
+    if (!result.ok && mounted.current) {
+      setState(current => waterDisplayResult(current, today(), day, operation === 'read' ? 'read' : 'write'));
+      if (__DEV__) console.warn('[Water]', operation, result.error);
+    }
   }, []);
+  const refresh = useCallback(() => run('read'), [run]);
   useEffect(() => {
     mounted.current = true;
+    let observedDay = today();
+    const midnight = setInterval(() => {
+      const day = today();
+      if (day !== observedDay) { observedDay = day; void refresh(); }
+    }, 30000);
     const unsubscribe = waterService.subscribe(accept);
     const foreground = AppState.addEventListener('change', state => { if (state === 'active') void refresh(); });
-    return () => { mounted.current = false; unsubscribe(); foreground.remove(); };
+    return () => { mounted.current = false; unsubscribe(); foreground.remove(); clearInterval(midnight); };
   }, [accept, refresh]);
   useFocusEffect(useCallback(() => { void refresh(); }, [refresh]));
-  const addWater = useCallback(async (amountMl: number) => {
-    const now = new Date();
-    const fact = { localDate: getLocalDateKey(now), occurredAt: now.toISOString() };
-    setRecord(current => current?.localDate === fact.localDate ? current : null);
-    const result = await waterService.addWater(amountMl, fact.localDate);
-    if (!result.ok) {
-      if (mounted.current) setError(result.error);
-      if (__DEV__) console.warn('[Water] Addition was not saved:', result.error);
-      return;
-    }
-    // Save succeeded. Reads, corrections, and already-above-goal adds never emit this fact.
-    if (result.value.crossedGoal) onGoalCrossed(fact);
-  }, [onGoalCrossed]);
-  const removeWater = useCallback(async (amountMl: number) => {
-    const localDate = getLocalDateKey(new Date());
-    setRecord(current => current?.localDate === localDate ? current : null);
-    const result = await waterService.removeWater(amountMl, localDate);
-    if (!result.ok) {
-      if (mounted.current) setError(result.error);
-      if (__DEV__) console.warn('[Water] Correction was not saved:', result.error);
-    }
-    // Corrections update tracking only; they never rewrite or reverse rewards.
-  }, []);
-  // Keep controls responsive: every accepted tap queues in WaterService, with
-  // no optimistic quantity or competing UI-side read/modify/write calculation.
-  return { record, error, addWater, removeWater };
+  const addWater = useCallback((ml: number) => run('add', ml), [run]);
+  const removeWater = useCallback((ml: number) => run('remove', ml), [run]);
+  const { record, issue } = waterDisplayForDay(state, today());
+  return { record, issue, addWater, removeWater, refresh };
 }

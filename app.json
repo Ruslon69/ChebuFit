@@ -4,11 +4,21 @@
     "slug": "chebufit",
     "scheme": "chebufit",
     "version": "1.0.0",
+    "locales": {
+      "en": { "ios": { "NSCameraUsageDescription": "ChebuFit uses the camera to scan food barcodes." } },
+      "ru": { "ios": { "NSCameraUsageDescription": "ChebuFit использует камеру для сканирования штрихкодов продуктов." } }
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
+      "icon": "./assets/icon-ios-fitness.png",
       "bundleIdentifier": "com.chebufit.app",
+      "buildNumber": "8",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ru",
+        "CFBundleLocalizations": ["ru", "en"]
+      },
       "supportsTablet": true
     },
     "android": {

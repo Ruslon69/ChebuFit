@@ -95,7 +95,7 @@ test('detail/row projection renders name, primary/secondary muscles, equipment, 
   assert.equal(p.presentExercise(catalog.getById('plank'),'ru').tracking,'Время');
 });
 test('localized content can change independently of IDs and metadata; Russian remains an explicit fallback',()=>{
-  const localized={...bench,content:{...bench.content,en:{name:'Bench press',instructions:['Set up','Lower','Press']}}};assert.equal(domain.exerciseContent(localized,'en').name,'Bench press');assert.equal(localized.id,bench.id);assert.equal(domain.exerciseContent(bench,'en').name,bench.content.ru.name);
+  const localized={...bench,content:{...bench.content,en:{name:'Bench press',instructions:['Set up','Lower','Press']}}};assert.equal(domain.exerciseContent(localized,'en').name,'Bench press');assert.equal(localized.id,bench.id);assert.equal(domain.exerciseContent({...bench,content:{ru:bench.content.ru}},'en').name,bench.content.ru.name);
   for(const locale of ['ru','en']){const copy=getExerciseMessages(locale);for(const m of domain.muscles)assert.ok(copy.muscles[m]);for(const e of domain.equipmentTypes)assert.ok(copy.equipmentLabels[e]);}
 });
 test('catalog, queries, detail and projections operate with no network or storage calls',()=>{
@@ -227,7 +227,7 @@ test('aligned variants retain generic discovery while adding precise seated and 
   ])assert.equal(catalog.search({text})[0]?.id,id,text);
   assert.deepEqual(catalog.search({text:'Жим штанги стоя'}),[]);
 });
-test('aligned details project current names, required equipment and weight/reps with the existing Russian fallback',()=>{
+test('aligned details project current names, required equipment and weight/reps in Russian and English',()=>{
   const expectedEquipment={
     'barbell-overhead-press':{ru:['Штанга','Скамья','Стойки'],en:['Barbell','Bench','Rack']},
     'dumbbell-lateral-raise':{ru:['Гантели','Скамья'],en:['Dumbbells','Bench']},
@@ -235,12 +235,12 @@ test('aligned details project current names, required equipment and weight/reps 
   };
   for(const [id,equipment] of Object.entries(expectedEquipment)){
     const exercise=catalog.getById(id),row=approved.find(e=>e.id===id);
-    assert.equal(exercise.trackingType,'weightReps');assert.equal(exercise.content.en,undefined);
+    assert.equal(exercise.trackingType,'weightReps');assert.ok(exercise.content.en);
     for(const locale of ['ru','en']){
       const detail=p.presentExercise(exercise,locale);
-      assert.equal(detail.name,row.name);assert.equal(detail.catalogNumber,row.catalogNumber);assert.deepEqual(detail.equipment,equipment[locale]);
+      assert.equal(detail.name,locale === 'ru' ? row.name : exercise.content.en.name);assert.equal(detail.catalogNumber,row.catalogNumber);assert.deepEqual(detail.equipment,equipment[locale]);
       assert.equal(detail.tracking,getExerciseMessages(locale).trackingLabels.weightReps);
-      assert.deepEqual(detail.instructions,exercise.content.ru.instructions);assert.deepEqual(detail.media,exercise.media);
+      assert.deepEqual(detail.instructions,exercise.content[locale].instructions);assert.deepEqual(detail.media,exercise.media);
       assert.deepEqual(p.exerciseRoute(detail.id),{pathname:'/exercises/[id]',params:{id}});
     }
   }

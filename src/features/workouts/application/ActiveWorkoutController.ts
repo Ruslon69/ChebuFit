@@ -2,7 +2,8 @@ import { failure, immutable, isRecord, isWorkoutId, success, type WorkoutResult,
 import { applyActiveWorkoutCommand, parseActiveWorkoutCommand, type ActiveWorkoutCommand } from '../domain/workoutExecution';
 import { restTimerView } from '../domain/restTimer';
 import type { WorkoutService } from './WorkoutService';
-type PendingAction = Readonly<{ type: 'start'; templateId: string; requestId: string }> | Readonly<{ type: 'command'; previous: WorkoutSession; command: ActiveWorkoutCommand; at: string }>;
+import { getLocalDateKey, type LocalDateKey } from '../../../shared/utils/localCalendar';
+type PendingAction = Readonly<{ type: 'start'; templateId: string; requestId: string }> | Readonly<{ type: 'command'; previous: WorkoutSession; command: ActiveWorkoutCommand; at: string; completionLocalDay?: LocalDateKey }>;
 type Failure = Extract<WorkoutResult<never>, { ok: false }>;
 export type CancellationRequest = Readonly<{ id: string; previous: WorkoutSession }>;
 export type ActiveWorkoutSnapshot = Readonly<{ session: WorkoutSession | null; busy: boolean; blocked: boolean; failure: Failure | null; pendingAction: PendingAction | null; cancellation: CancellationRequest | null }>;
@@ -16,7 +17,7 @@ export function createActiveWorkoutController(service: Pick<WorkoutService, 'sta
     const blocked = unavailable(); if (blocked) return blocked;
     publish({ busy: true, pendingAction: pending, failure: null });
     let result: WorkoutResult<WorkoutSession>;
-    try { result = pending.type === 'start' ? await service.startActiveWorkout(pending.templateId, pending.requestId) : await service.executeActiveWorkout(pending.previous, pending.command, pending.at); }
+    try { result = pending.type === 'start' ? await service.startActiveWorkout(pending.templateId, pending.requestId) : await service.executeActiveWorkout(pending.previous, pending.command, pending.at, pending.completionLocalDay); }
     catch { result = failure('storageUnavailable'); }
     if (result.ok) publish({ session: result.value, busy: false, pendingAction: null, cancellation: null });
     else publish({ busy: false, failure: result, blocked: result.error === 'writeUncertain' });
@@ -29,7 +30,8 @@ export function createActiveWorkoutController(service: Pick<WorkoutService, 'sta
     const command = parseActiveWorkoutCommand(input); if (!command.ok) { publish({ failure: command }); return Promise.resolve(command); }
     const at = options.now(), preview = applyActiveWorkoutCommand(state.session, command.value, at);
     if (!preview.ok) { publish({ failure: preview }); return Promise.resolve(preview); }
-    return perform(immutable({ type: 'command', previous: state.session, command: command.value, at }));
+    const completionLocalDay = command.value.type === 'complete' ? getLocalDateKey(new Date(at)) : undefined;
+    return perform(immutable({ type: 'command', previous: state.session, command: command.value, at, ...(completionLocalDay ? { completionLocalDay } : {}) }));
   };
   return {
     getSnapshot: () => state,

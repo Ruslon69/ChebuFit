@@ -66,6 +66,31 @@ test('invalid numeric text, negatives, fractional reps, precision and overflow n
   const f=fixture(),e=await ready(f);e.text('name','Проверка');e.addExercises(['russian-twist']);const set=first(e).plannedSets[0];e.target(set.id,field,value);assert.equal(await e.save(),false,field+value);assert.ok(e.getSnapshot().errors[set.id+'.'+field]);assert.equal(f.data.size,0);assert.equal(draft(e).inputs[set.id][field],value);
  }
 });
+test('validation follows duplicate exercises and only clears edited or removed targets',async()=>{
+ const f=fixture(),e=await ready(f);
+ e.addExercises(['dumbbell-bench-press','dumbbell-bench-press']);
+ const [a,b]=draft(e).template.exercises;
+ e.addSet(b.id);
+ const firstSet=a.plannedSets[0].id,secondSet=draft(e).template.exercises[1].plannedSets[1].id;
+ e.target(firstSet,'reps','-1');
+ e.target(secondSet,'weight','2,1234');
+ assert.equal(await e.save(),false);
+ const feedback=()=>model.firstBuilderError(draft(e),e.getSnapshot().errors,catalog);
+ assert.match(feedback(),/Название тренировки/);
+ e.text('name','Жим');
+ assert.match(feedback(),/Упражнение 1 из 2\. Подход 1\. Повторы/);
+ e.moveExercise(b.id,-1);
+ assert.match(feedback(),/Жим гантелей лёжа\. Упражнение 1 из 2\. Подход 2\. Вес, кг/);
+ e.target(secondSet,'reps','8');
+ assert.equal(Object.keys(e.getSnapshot().errors).length,2);
+ e.removeSet(b.id,secondSet);
+ assert.deepEqual(Object.keys(e.getSnapshot().errors),[firstSet+'.reps']);
+ assert.match(feedback(),/Упражнение 2 из 2\. Подход 1\. Повторы/);
+ assert.equal(f.data.size,0);
+ e.target(firstSet,'reps','10');
+ assert.equal(feedback(),undefined);
+ assert.equal(await e.save(),true);
+});
 test('name/description validation reports clear field errors and preserves raw input',async()=>{
  const f=fixture(),e=await ready(f);e.text('name','   ');e.text('description','line\u0000line');assert.equal(await e.save(),false);assert.ok(e.getSnapshot().errors.name);assert.ok(e.getSnapshot().errors.description);assert.equal(draft(e).name,'   ');
  e.text('name','Сохранить');e.text('description','');assert.deepEqual(e.getSnapshot().errors,{});assert.equal(await e.save(),true);
@@ -112,7 +137,10 @@ test('picker search/group results use existing catalog semantics and accepted al
  assert.deepEqual(model.targetFields('reps'),['reps','weight']);assert.deepEqual(model.targetFields('duration'),['duration','distance','weight']);
 });
 test('list count/date formatting and frozen snapshots remain stable',async()=>{
- assert.deepEqual([0,1,2,5,11,21].map(model.exerciseCount),['0 упражнений','1 упражнение','2 упражнения','5 упражнений','11 упражнений','21 упражнение']);assert.match(model.formatTemplateDate(T0),/28/);
+ assert.deepEqual([0,1,2,5,11,21].map(model.exerciseCount),['0 упражнений','1 упражнение','2 упражнения','5 упражнений','11 упражнений','21 упражнение']);
+ const midnight = new Date(2026, 9, 29, 0, 0, 0).getTime();
+ assert.match(model.formatTemplateDate(new Date(midnight - 1).toISOString()), /^28\s/);
+ assert.match(model.formatTemplateDate(new Date(midnight).toISOString()), /^29\s/);
  const f=fixture(),e=await ready(f);assert.ok(Object.isFrozen(e.getSnapshot()));assert.ok(Object.isFrozen(draft(e)));assert.throws(()=>draft(e).name='mutate',TypeError);
 });
 

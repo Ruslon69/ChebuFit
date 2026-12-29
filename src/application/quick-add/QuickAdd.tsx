@@ -1,5 +1,10 @@
-import { useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, findNodeHandle, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { waterService } from '../water/water';
+import { waterDefaults } from '../../features/water';
+import { getLocalDateKey } from '../../shared/utils/localCalendar';
+import { quickFoodRoute } from './routes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMessages } from '../../shared/i18n/useMessages';
@@ -17,25 +22,54 @@ const actions = [
   { id: 'measurement', icon: 'measurement' },
 ] as const satisfies ReadonlyArray<{ id: keyof ReturnType<typeof useMessages>['quickAdd']['actions']; icon: IconName }>;
 
-// Application-level UI: shared by all main tabs. These are explicit flow previews.
+// Application composition connects only available flows; navigation does not log food or start a workout.
 export function QuickAdd({ tabBarHeight, subdued = false }: { tabBarHeight: number; subdued?: boolean }) {
   const { quickAdd: copy } = useMessages();
+  const router = useRouter();
+  const pending = useRef(false);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(false), [notice, setNotice] = useState(false);
+  useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(false), 2200); return () => clearTimeout(timer); }, [notice]);
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
   const headingRef = useRef<ComponentRef<typeof View>>(null);
   const triggerRef = useRef<ComponentRef<typeof View>>(null);
   const focus = (view: ComponentRef<typeof View> | null) => {
     if (!view) return;
+    if (Platform.OS === 'web') {
+      view.focus();
+      return;
+    }
     const node = findNodeHandle(view);
     if (typeof node === 'number') AccessibilityInfo.setAccessibilityFocus(node);
   };
-  const close = () => setVisible(false);
+  const close = () => { if (!pending.current) { setVisible(false); setError(false); } };
+  const act = async (action: typeof actions[number]['id']) => {
+    if (pending.current) return;
+    if (action === 'food' || action === 'barcode') { pending.current = true; setVisible(false); router.push(quickFoodRoute(action, new Date())); return; }
+    if (action === 'workout') { pending.current = true; setVisible(false); router.navigate('/workouts'); return; }
+    if (action === 'weight' || action === 'measurement') {
+      pending.current = true;
+      setVisible(false);
+      router.push({ pathname: '/measurement', params: { metric: action === 'weight' ? 'weight' : 'waist' } });
+      return;
+    }
+    pending.current = true; setBusy(true); setError(false);
+    try {
+      const localDate = getLocalDateKey(new Date());
+      const result = await waterService.addWater(waterDefaults.portionMl, localDate);
+      if (!result.ok) { setError(true); return; }
+      if (!result.value.crossedGoal) setNotice(true);
+      setVisible(false);
+    } catch { setError(true); }
+    finally { pending.current = false; setBusy(false); }
+  };
 
   return (
     <>
       <View pointerEvents="box-none" style={[styles.floating, { bottom: tabBarHeight + tokens.spacing.lg, right: insets.right + tokens.spacing.page }]}>
+        {notice && <View style={styles.notice} accessibilityLiveRegion="polite" testID="quick-add-water-saved"><AppText variant="caption">{copy.waterSaved}</AppText></View>}
         <View style={subdued ? tokens.elevation.flat : tokens.elevation.card}>
-          <IconButton ref={triggerRef} icon="plus" label={copy.open} variant="primary" size={subdued ? 'standard' : 'large'} onPress={() => setVisible(true)} testID="quick-add-open" />
+          <IconButton ref={triggerRef} icon="plus" label={copy.open} variant="primary" size={subdued ? 'standard' : 'large'} onPress={() => { pending.current = false; setError(false); setNotice(false); setVisible(true); }} testID="quick-add-open" />
         </View>
       </View>
       <Modal
@@ -55,25 +89,28 @@ export function QuickAdd({ tabBarHeight, subdued = false }: { tabBarHeight: numb
             testID="quick-add-sheet"
           >
             <View style={styles.heading}>
-              <View ref={headingRef} accessible accessibilityRole="header" accessibilityLabel={copy.title} style={styles.title}>
-                <AppText variant="sectionTitle" accessible={false}>{copy.title}</AppText>
+              <View ref={headingRef} tabIndex={-1} accessible accessibilityRole="header" accessibilityLabel={copy.title} style={styles.title}>
+                <AppText variant="sectionTitle" maxFontSizeMultiplier={tokens.accessibility.headingTextScale} accessible={false}>{copy.title}</AppText>
               </View>
-              <IconButton icon="close" label={copy.close} onPress={close} testID="quick-add-close" />
+              <IconButton icon="close" label={copy.close} onPress={close} disabled={busy} testID="quick-add-close" />
             </View>
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
               <AppText variant="bodySecondary" tone="textSecondary">{copy.subtitle}</AppText>
+              {error && <AppText tone="destructive" accessibilityLiveRegion="polite" testID="quick-add-error">{copy.saveError}</AppText>}
               {actions.map(action => (
                 <Pressable
                   key={action.id}
                   accessibilityRole="button"
                   accessibilityLabel={copy.actions[action.id]}
                   accessibilityHint={copy.actionHint}
-                  onPress={() => { /* Entry flows will be connected in their feature tasks. */ }}
+                  disabled={busy}
+                  accessibilityState={{ disabled: busy, busy: busy && action.id === 'water' }}
+                  onPress={() => { void act(action.id); }}
                   style={({ pressed }) => [styles.action, { backgroundColor: pressed ? tokens.colors.primarySubtle : tokens.colors.surface }]}
                   testID={`quick-add-${action.id}`}
                 >
                   <View style={styles.actionIcon}><Icon name={action.icon} color={tokens.colors.primaryText} /></View>
-                  <AppText variant="body" style={styles.actionLabel}>{copy.actions[action.id]}</AppText>
+                  <AppText variant="body" maxFontSizeMultiplier={tokens.accessibility.controlTextScale} style={styles.actionLabel}>{copy.actions[action.id]}</AppText>
                   <Icon name="chevron" size="small" />
                 </Pressable>
               ))}
@@ -86,7 +123,8 @@ export function QuickAdd({ tabBarHeight, subdued = false }: { tabBarHeight: numb
 }
 
 const styles = StyleSheet.create({
-  floating: { position: 'absolute' },
+  floating: { position: 'absolute', alignItems: 'flex-end', gap: tokens.spacing.sm },
+  notice: { maxWidth: 240, padding: tokens.spacing.md, borderRadius: tokens.radii.control, backgroundColor: tokens.colors.surface, ...tokens.elevation.card },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: tokens.colors.scrim },
   sheet: { maxHeight: tokens.layout.modalMaxHeight, width: 'auto', maxWidth: tokens.layout.contentMaxWidth, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.surface, padding: tokens.spacing.xl },
   heading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, paddingBottom: tokens.spacing.md },

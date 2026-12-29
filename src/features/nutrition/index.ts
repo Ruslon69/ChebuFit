@@ -7,6 +7,6 @@ export { createNutritionService } from './application/NutritionService';
 export type { NutritionService } from './application/NutritionService';
 export type { NutritionRepository } from './application/NutritionRepository';
 export { createInitialNutritionState, decodeNutritionState } from './application/NutritionState';
-export type { NutritionStateV1, NutritionMode } from './application/NutritionState';
+export type { NutritionStateV1, NutritionMode, NutritionAddAction, PendingNutritionAddition } from './application/NutritionState';
 export { toNutritionOverview } from './model/NutritionOverview';
 export type { NutritionOverview } from './model/NutritionOverview';

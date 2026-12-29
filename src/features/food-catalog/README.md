@@ -69,9 +69,10 @@ local day of the Add action**, explicitly captured by application composition.
 Browsing different historical dates cannot earn repeated first-log bonuses today.
 Stable source/event IDs retain entry traceability; existing daily/lifetime wallet
 identities remain authoritative. Seed/read/search/view/cancel/edit/move/delete
-never invoke this producer. Tracking corrections never reverse grants. No planned
-meals qualification is fabricated. Fresh demo wallet: 248 → 265 (+17 celebration);
-Water-established wallet: +2 micro. Repeated same-day adds: zero new feedback.
+never invoke this producer. Tracking corrections never reverse grants. The first
+Add that fills the last missing selected meal for today can earn one additional
+orange, even when the daily first-log reward was earned earlier. Recovery uses
+the qualification stored with the original Add.
 
 One application-level `RewardFeedbackProvider` hosts the existing two-level
 presentation for Food and Water, surviving navigation. It is not a queue and does
@@ -83,12 +84,14 @@ deduplicated by provider identity, capped at 30, validated on load, serialized o
 write. Seed data never populates it. Failure is secondary and never rolls back a
 saved diary entry or encourages resubmitting Add. No favorites/usage algorithm.
 
-Diary, wallet and recents are separate local commits. A crash/failure after saving
-the diary can miss a reward/recent update; no atomic cross-store transaction or
-outbox is claimed. A successful diary add is never reported as failed merely
-because an optional follow-up failed. Future backend/sync must supply durable
-idempotency, reconciliation and authoritative atomic wallet enforcement. In-process
-submission deduplication is not crash-safe or an anti-cheat boundary.
+The diary saves the original Add fact and action context with its entry. The
+application acknowledges this pending addition after the wallet confirms its
+batch. At startup and on return to the foreground, pending additions retry with
+their original action days. Repeated delivery uses the same wallet identities.
+
+A successful diary Add remains successful if its reward or recent-food follow-up
+fails. Recent Foods remains a best-effort separate commit. A future backend or
+sync adapter will need authoritative wallet enforcement and reconciliation.
 
 Run `npm run test:scanner`, `npm run test:off`, `npm run test:food-catalog` and the existing
 Nutrition/Water/wallet/reward tests. Offline fixtures never use live OFF servers.
@@ -98,3 +101,9 @@ unchanged. Barcode discovery checks the personal service first, then the existin
 external adapter. Personal Recent references resolve to canonical values; missing
 ones are filtered, and duplicates already in My Foods are not rendered again.
 The shared Add operation rechecks personal identity before snapshot conversion.
+
+If a lookup fails because the remote service is unavailable, the scanner offers
+manual creation with the normalized barcode, selected date and meal. A failed
+local storage read keeps this shortcut hidden. Run `npm run test:diary` to
+exercise offline creation, plan completion, water and workout recovery after a
+restart with shared storage. `npm run test:all` runs all suites sequentially.

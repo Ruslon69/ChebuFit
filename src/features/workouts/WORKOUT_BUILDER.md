@@ -32,6 +32,15 @@ disabled. Set removal compacts order through the domain. Each selected exercise
 starts with one empty planned set; targets and weight remain optional. Empty
 templates are valid editable plans, as supported by the domain.
 
+Accessibility labels include the exercise name and its position in the program,
+so repeated instances of the same exercise have distinct headings, target fields,
+and add/remove/reorder actions. Target fields also identify the set number and
+include their current validation error. Moving an exercise announces its name and
+new position. Numeric inputs request a Done action and dismiss the keyboard on
+submission; fields expose their disabled state during saving. Program start and
+resume actions identify the program, and the active-session clock uses spoken
+duration formatting.
+
 ## Inputs and saving
 
 Names are required, trimmed at save and limited to 120 characters. Optional
@@ -115,3 +124,22 @@ editing, optional weights, invalid input, unsaved changes, duplicate saves,
 conflicts, corruption, future schemas and ambiguous writes. Native QA artifacts
 and owner review sheets are under `.artifacts/screenshots/workout-builder-phase-1/`.
 This task intentionally leaves changes uncommitted for visual owner review.
+
+The 27 November 2026 accessibility update passed TypeScript, all 32 existing
+builder tests, and production iOS export. Browser QA covered distinct program start labels, duplicate exercise
+instances, contextual validation, reordering without losing raw target input,
+adding a set to the intended instance, saving, and reopening the stored values.
+Evidence is under `.artifacts/workout-editor-accessibility-2026-11-27/`.
+
+On 24 December 2026, TypeScript, 33 builder tests and the iOS export passed.
+On the iPhone 17 simulator (iOS 27.0, Expo Go), the accessibility tree distinguished
+duplicate exercises, their sets and disabled reorder actions. A rejected repetition
+count of -1 stayed attached to the same set when moved from first to second.
+Changing it to 9 cleared the error. Saving with the keyboard open and reopening
+preserved 12.125 kg on the first instance and 9 reps on the second. The isolated
+store confirmed both values in revision 2. See
+`.artifacts/workout-editor-accessibility-2026-12-24/native-check/`.
+
+The focused inputs, Save and «Готово» were visible above the numeric and decimal
+keyboards. Device Hub could not deliver a coordinate tap on «Готово». Verify
+dismissal, VoiceOver heading navigation and spoken validation on a physical iPhone.

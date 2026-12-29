@@ -6,7 +6,7 @@ const { createWaterService, createInitialWaterState, decodeWaterState, changeWat
 const { createKeyValueWaterRepository } = require(path.join(root, 'infrastructure/water/KeyValueWaterRepository.js'));
 const { createOrangeWalletService, createOrangeRewardNotice } = require(path.join(root, 'features/rewards/index.js'));
 const { createKeyValueOrangeWalletRepository } = require(process.env.CHEBUFIT_WALLET_ADAPTER_BUILD);
-const { rewardWaterGoalReached } = require(path.join(root, 'application/rewards/waterGoalRewards.js'));
+const { createWaterGoalRewardRecovery, rewardWaterGoalReached } = require(path.join(root, 'application/rewards/waterGoalRewards.js'));
 const { getLocalDateKey, isLocalDateKey } = require(path.join(root, 'shared/utils/localCalendar.js'));
 const { createTodayFormatters } = require(path.join(root, 'features/today/model/messages.js'));
 const day = '2026-10-18', nextDay = '2026-10-19', now = '2026-10-18T23:30:00-03:00';
@@ -80,26 +80,138 @@ test('N: corrections persist, clamp to zero, and do not emit goal crossings', as
   assert.equal(ok(await f.service().getDay(day)).consumedMl, 2000);
   assert.equal(ok(await f.service().removeWater(5000, day)).record.consumedMl, 0);
 });
-test('R: saved water → approved reward bundle; correction/re-cross and reload cannot farm rewards', async () => {
+test('R: the committed crossing triggers delivery; correction and same-day re-cross cannot farm rewards', async () => {
   const f = fixture(), water = f.service();
   const wallet = createOrangeWalletService(createKeyValueOrangeWalletRepository(f.storage, 'developmentDemo'), { now: () => now });
-  const context = { localDay: day, occurredAt: now };
+  const recover = createWaterGoalRewardRecovery(water, wallet);
+  const notices = [];
+  let delivery;
+  const unsubscribe = water.subscribeToGoalCrossings(() => { delivery = recover(notice => notices.push(notice)); });
   const add = async (amount, localDate = day) => {
-    const changed = ok(await water.addWater(amount, localDate));
-    return changed.crossedGoal ? rewardWaterGoalReached(wallet, { ...context, localDay: localDate }) : null;
+    delivery = undefined;
+    const changed = ok(await f.service().addWater(amount, localDate));
+    assert.equal(Boolean(delivery), changed.crossedGoal);
+    if (delivery) assert.equal(await delivery, true);
   };
-  assert.equal(await add(2250), null);
+  await add(2250);
   assert.equal(ok(await wallet.loadWallet()).balance, 248);
-  const first = await add(250);
-  assert.equal(ok(first).amount, 17); assert.equal(createOrangeRewardNotice(first, 'first').kind, 'celebration');
+  await add(250);
+  assert.deepEqual(notices.map(notice => [notice.amount, notice.kind]), [[17, 'celebration']]);
   assert.equal(ok(await wallet.loadWallet()).balance, 265);
-  assert.equal(await add(250), null);
+  await add(250);
   ok(await water.removeWater(750, day));
-  assert.equal(await add(250), null);
-  const repeat = await add(250); assert.equal(ok(repeat).amount, 0); assert.equal(createOrangeRewardNotice(repeat, 'repeat'), null);
+  await add(250);
+  await add(250);
+  assert.equal(notices.length, 1);
   assert.equal(ok(await f.service().getDay(day)).consumedMl, 2500);
+  assert.deepEqual(ok(await water.listPendingGoalCrossings()), []);
   assert.equal(ok(await wallet.loadWallet()).balance, 265);
-  assert.equal(ok(await add(2500, nextDay)).amount, 7);
+  await add(2500, nextDay);
+  assert.deepEqual(notices.map(notice => notice.amount), [17, 7]);
+  unsubscribe();
+});
+
+test('restart delivers an uncredited goal on its original local day after a correction', async () => {
+  const f = fixture(), water = f.service();
+  const wallet = createOrangeWalletService(createKeyValueOrangeWalletRepository(f.storage, 'developmentDemo'), { now: () => now });
+  const recover = createWaterGoalRewardRecovery(water, { processRewardEvents: async () => ({ ok: false, error: 'storageUnavailable' }) });
+  const notices = [];
+  ok(await water.addWater(2500, day));
+  assert.equal(await recover(notice => notices.push(notice)), false);
+  assert.deepEqual(notices, []);
+  ok(await water.removeWater(250, day));
+  assert.deepEqual(JSON.parse(f.data.get(f.key)).pendingGoalCrossings, [{ localDay: day, occurredAt: now }]);
+  const restarted = createWaterGoalRewardRecovery(f.service(), wallet);
+  assert.equal(await restarted(notice => notices.push(notice)), true);
+  assert.equal(ok(await wallet.loadWallet()).balance, 265);
+  assert.equal(notices[0].amount, 17);
+  assert.equal(ok(await f.service().getDay(day)).consumedMl, 2250);
+  assert.deepEqual(ok(await f.service().listPendingGoalCrossings()), []);
+  assert.ok(ok(await wallet.loadWallet()).state.ledger.every(entry => entry.grant.localDay === day));
+});
+
+test('a legacy day above its goal does not synthesize a reward during recovery', async () => {
+  const f = fixture(), water = f.service();
+  const record = ok(await water.getDay(day));
+  const legacy = JSON.stringify({ ...createInitialWaterState('real'), dailyRecords: [{ ...record, consumedMl: 2750 }] });
+  f.data.set(f.key, legacy);
+  let attempts = 0;
+  const recover = createWaterGoalRewardRecovery(water, { processRewardEvents: async () => { attempts++; } });
+  assert.equal(await recover(() => {}), true);
+  assert.equal(attempts, 0);
+  assert.equal(f.data.get(f.key), legacy);
+});
+
+test('restart confirms an existing wallet credit and retries only the unfinished acknowledgement', async () => {
+  const f = fixture(), water = f.service();
+  const wallet = createOrangeWalletService(createKeyValueOrangeWalletRepository(f.storage, 'developmentDemo'), { now: () => now });
+  ok(await water.addWater(2500, day));
+  const notices = [];
+  const interrupted = createWaterGoalRewardRecovery({
+    listPendingGoalCrossings: water.listPendingGoalCrossings,
+    acknowledgeGoalCrossing: async () => ({ ok: false, error: 'storageUnavailable' }),
+  }, wallet);
+  assert.equal(await interrupted(notice => notices.push(notice)), false);
+  assert.equal(ok(await wallet.loadWallet()).balance, 265);
+  const before = ok(await wallet.loadWallet()).state;
+  const restarted = createWaterGoalRewardRecovery(f.service(), wallet);
+  assert.equal(await restarted(notice => notices.push(notice)), true);
+  assert.deepEqual(ok(await wallet.loadWallet()).state, before);
+  assert.deepEqual(notices.map(notice => notice.amount), [17]);
+  assert.deepEqual(ok(await f.service().listPendingGoalCrossings()), []);
+});
+
+test('a cached crossing from a rejected water write cannot trigger a wallet write before confirmation', async () => {
+  const f = fixture();
+  const wallet = createOrangeWalletService(createKeyValueOrangeWalletRepository(f.storage, 'developmentDemo'), { now: () => now });
+  const repository = f.repository();
+  let rejectSave = true;
+  const water = createWaterService({
+    ...repository,
+    async save(state) {
+      if (!rejectSave) return repository.save(state);
+      f.data.set(f.key, JSON.stringify(state));
+      return { ok: false, error: 'storageUnavailable' };
+    },
+  }, { now: () => now });
+  let published = 0;
+  const unsubscribe = water.subscribeToGoalCrossings(() => { published++; });
+  assert.equal((await water.addWater(2500, day)).ok, false);
+  assert.equal(published, 0);
+  const recover = createWaterGoalRewardRecovery(water, wallet);
+  assert.equal(await recover(() => assert.fail('No notice for an unconfirmed water write')), false);
+  assert.equal(ok(await wallet.loadWallet()).balance, 248);
+  rejectSave = false;
+  assert.equal(await recover(() => {}), true);
+  assert.equal(ok(await wallet.loadWallet()).balance, 265);
+  assert.deepEqual(ok(await water.listPendingGoalCrossings()), []);
+  unsubscribe();
+});
+
+test('a cached wallet credit from a rejected write leaves the crossing pending until confirmed', async () => {
+  const f = fixture(), water = f.service();
+  const cache = new Map();
+  let rejectWalletWrites = true;
+  const wallet = createOrangeWalletService(createKeyValueOrangeWalletRepository({
+    async getItem(key) { return cache.get(key) ?? f.storage.getItem(key); },
+    async setItem(key, value) {
+      cache.set(key, value);
+      if (rejectWalletWrites) throw Error('Native wallet write failed');
+      await f.storage.setItem(key, value);
+    },
+  }, 'developmentDemo'), { now: () => now });
+  ok(await water.addWater(2500, day));
+  const recover = createWaterGoalRewardRecovery(water, wallet), notices = [];
+  assert.equal(await recover(notice => notices.push(notice)), false);
+  assert.equal(await recover(notice => notices.push(notice)), false);
+  assert.equal(ok(await water.listPendingGoalCrossings()).length, 1);
+  assert.equal(ok(await createOrangeWalletService(createKeyValueOrangeWalletRepository(f.storage, 'developmentDemo'), { now: () => now }).loadWallet()).balance, 248);
+  rejectWalletWrites = false;
+  assert.equal(await recover(notice => notices.push(notice)), true);
+  assert.deepEqual(notices, []);
+  cache.clear();
+  assert.equal(ok(await wallet.loadWallet()).balance, 265);
+  assert.deepEqual(ok(await water.listPendingGoalCrossings()), []);
 });
 test('S/T/U/V: new local days start zero, preserve history and snapshot current default goal', async () => {
   const f = fixture(), service = f.service();
@@ -131,6 +243,10 @@ test('schema rejects negative/fractional quantities, invalid goals/dates/metadat
     s => {s.dailyRecords[0].createdAt='bad';}, s => {s.dailyRecords[0].updatedAt='2000-01-01T00:00:00Z';},
     s => {s.dailyRecords.push(s.dailyRecords[0]);}, s => {s.mode='developmentDemo';},
     s => {s.demoSeed={amountMl:1500,localDate:day};},
+    s => {s.pendingGoalCrossings=null;},
+    s => {s.pendingGoalCrossings=[{localDay:nextDay,occurredAt:now}];},
+    s => {s.pendingGoalCrossings=[{localDay:day,occurredAt:'invalid'}];},
+    s => {s.pendingGoalCrossings=Array(2).fill({localDay:day,occurredAt:now});},
   ];
   for (const corrupt of corruptions) {
     const value = structuredClone(baseline);corrupt(value);
@@ -229,4 +345,33 @@ test('failed correction never publishes an unsaved amount and leaves storage unc
   f.failWrite(true);assert.equal((await service.removeWater(250,day)).error,'storageUnavailable');
   assert.deepEqual(updates,[]);assert.equal(f.data.get(f.key),before);
   f.failWrite(false);unsubscribe();assert.equal(ok(await f.service().getDay(day)).consumedMl,1500);
+});
+
+test('water read and write errors clear on a successful reload without adding another portion', async () => {
+  const { waterDisplayResult } = require(path.join(root, 'features/water/model/dailyWater.js'));
+  const f = fixture(), service = f.service();
+  let ui = waterDisplayResult(null, day, day, 'read');
+  assert.equal(ui.issue, 'read');
+  const stop = service.subscribe(record => { ui = waterDisplayResult(ui, day, record.localDate, record); });
+  ok(await service.addWater(250, day));
+  f.failWrite(true);
+  assert.equal((await service.addWater(250, day)).ok, false);
+  ui = waterDisplayResult(ui, day, day, 'write');
+  assert.equal(ui.issue, 'write');
+  f.failWrite(false);
+  ok(await service.getDay(day));
+  assert.equal(ui.issue, null);
+  assert.equal(ui.record.consumedMl, 250);
+  stop();
+});
+
+test('late water results cannot show yesterday’s total or error on the new day', async () => {
+  const { waterDisplayResult } = require(path.join(root, 'features/water/model/dailyWater.js'));
+  const f = fixture(), service = f.service();
+  const old = ok(await service.addWater(250, day)).record;
+  const current = ok(await service.getDay(nextDay));
+  const ui = waterDisplayResult(null, nextDay, nextDay, current);
+  assert.equal(waterDisplayResult(ui, nextDay, day, 'write'), ui);
+  assert.equal(waterDisplayResult(ui, nextDay, day, old), ui);
+  assert.equal(waterDisplayResult(ui, day, nextDay, 'read').record, null);
 });

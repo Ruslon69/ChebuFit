@@ -8,8 +8,8 @@ metadata and artwork continue to come from the existing catalog/registry.
 ## Application integration
 
 `ActiveWorkoutUIController` adapts the existing execution controller for forms,
-selection, confirmation, validation and retries. It does not write storage or
-reimplement execution rules. Forms retain raw strings separately from acknowledged
+selection, confirmation, validation and retries. The optional draft repository
+stores raw strings separately from acknowledged
 session values. `activeWorkoutPresentation` converts comma/point input to integer
 grams, milliseconds and millimeters through the domain converters. Weight is
 optional; repetitions are integers; duration tracking accepts time or distance.
@@ -51,6 +51,18 @@ skip, expiry and zero-duration timers hide it. Changing the next-rest preference
 does not change the current bar's denominator. It has a labelled accessibility
 progress value and uses no animation library or additional scheduler.
 
+Screen readers get the name and position of each exercise, the recorded and
+skipped set counts, and the exercise and set number for set actions. The elapsed
+and rest clocks expose time in hours, minutes and seconds without a live
+announcement on every tick. On iOS, a rejected set announces field errors after
+the record action. Invalid fields also expose their errors when focused. The
+set and rest settings inputs expose a Done action for the keyboard.
+
+Clock labels use explicit Russian unit endings so Hermes and browser runtimes
+produce the same hours, minutes and seconds. Progress and rest expose numeric
+ranges and spoken values through the shared ARIA properties. Native keyboard
+scrolling runs on the mobile platforms when a set field receives focus.
+
 Terminal summaries emphasize frozen duration, then completed exercises and
 recorded sets, with skipped-set context below. Volume is intentionally omitted;
 no absent weight is interpreted as zero or body mass.
@@ -75,9 +87,23 @@ cannot provide a precise duration; no time is invented for those records.
 ## Recovery and errors
 
 Acknowledged results and rest state restore after restart. A visible resume action
-remains in the Workouts tab. Unsaved field strings remain in memory when leaving
-the active screen, with an explicit navigation prompt. They are not claimed saved
-and cannot survive process termination. Back navigation never cancels a workout.
+remains in the Workouts tab. Leaving with edits prompts for confirmation. Back
+navigation never cancels a workout.
+
+The app writes changed fields to one local key per mode,
+`@chebufit/workout-draft/{mode}/v1`. Writes run in order and skip superseded
+requests. The last acknowledged draft can survive process termination. Abrupt
+termination during a write can lose the latest keystroke. A storage failure
+shows a warning and leaves the normal recording command available.
+
+Recovery reads the committed session first. Drafts match its ID, start time,
+slot, result ID and baseline values. Only editable fields can change. Edits
+reopen in edit mode and the first exercise with a draft expands. No timer,
+history or wallet data comes from the draft. Corrupt drafts leave committed
+results usable and block further draft writes for the current process.
+Recording or resetting a set clears its draft while retaining unrelated edits.
+Skipping requires a clean set. Finish rechecks for changes on confirmation.
+Confirmed cancellation discards drafts for that workout.
 
 Ordinary failed writes retain their immutable pending payload, original IDs/time
 and raw form. Retry uses that exact intent. Revision conflicts require explicit
@@ -95,8 +121,19 @@ The foundation and all existing suites remain required. Native iPhone Duo QA use
 the actual Expo UI, native keyboard and screenshots; inspector callbacks drive
 controls. Screenshots/contact sheets live in ignored `.artifacts/`.
 
-There is no session-history browser, reopen/undo for terminal or skipped sets,
-notification/sound, Watch integration, cloud sync or workout reward issuance.
-Raw unacknowledged input is memory-only. Storage retains the existing single-JS-
+There is no reopen/undo for terminal or skipped sets, notification/sound,
+Watch integration or cloud sync. History and reward delivery are documented
+separately.
+Storage retains the existing single-JS-
 runtime serialization and whole-snapshot capacity limits. The device wall clock
 must be reliable; backwards clock errors are surfaced, not silently corrected.
+
+## Completion reward composition — 6 November 2026
+
+The active route supplies optional completion feedback from application composition.
+The workout feature never imports wallet adapters or computes reward amounts.
+The same feedback is supplied to the workout-list route so a wallet failure remains
+retryable after leaving the result summary. The existing global toast/celebration
+surface presents confirmed credits. Pending rewards are restored automatically
+on launch and foreground. See `ARCHITECTURE.md` for the atomic completion fact,
+day caps and replay-safe wallet acknowledgement.

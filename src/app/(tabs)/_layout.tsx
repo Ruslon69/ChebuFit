@@ -8,6 +8,7 @@ import { tokens } from '../../shared/theme/tokens';
 import { AppText } from '../../shared/ui/AppText';
 import { Icon } from '../../shared/ui/Icon';
 import { QuickAdd } from '../../application/quick-add/QuickAdd';
+import { LargeTextTabs, largeTabHeight } from '../../application/navigation/LargeTextTabs';
 
 export default function MainTabsLayout() {
   const { navigation } = useMessages();
@@ -16,11 +17,13 @@ export default function MainTabsLayout() {
   const workoutsIsVisible = pathname === '/workouts';
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
-  const tabBarHeight = Math.max(tokens.size.tabBar, tokens.size.iconLarge + tokens.typography.caption.lineHeight * fontScale + tokens.spacing.md) + insets.bottom;
+  const largeText = fontScale > 1.3;
+  const tabBarHeight = (largeText ? largeTabHeight * 2 + tokens.stroke.thin : tokens.size.tabBar) + insets.bottom;
 
   return (
     <View style={{ flex: 1, backgroundColor: tokens.colors.background }}>
       <Tabs
+        tabBar={largeText ? LargeTextTabs : undefined}
         screenOptions={{
           // Reserve a small action lane so the floating control never covers content.
           sceneStyle: { backgroundColor: tokens.colors.background, paddingBottom: tokens.size.floatingControl + tokens.spacing.lg },
@@ -46,10 +49,10 @@ export default function MainTabsLayout() {
               align="center"
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.85}
+              minimumFontScale={0.75}
               style={{
                 fontWeight: focused ? tokens.typography.label.fontWeight : tokens.typography.caption.fontWeight,
-                flexShrink: 0,
+                maxWidth: '100%',
                 minHeight: tokens.typography.caption.lineHeight * fontScale,
               }}
             >

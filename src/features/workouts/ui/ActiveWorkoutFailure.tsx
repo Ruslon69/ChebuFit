@@ -1,3 +1,4 @@
+import { workoutText } from '../model/workoutText';
 import { View } from 'react-native';
 import { Button } from '../../../shared/ui/Button';
 import { tokens as t } from '../../../shared/theme/tokens';
@@ -10,8 +11,8 @@ export function ActiveWorkoutFailure({ state, onRetry, onReload }: { state: Acti
   const busy = state.actionBusy || state.active.busy;
   return <View style={{ gap: t.spacing.sm }} testID="active-workout-failure"><WorkoutError message={activeWorkoutError(error)} />
     {!state.active.blocked && error.error !== 'corruptData' && error.error !== 'unsupportedSchema' && <>
-      {error.error !== 'conflict' && <Button label="Повторить" variant="secondary" disabled={busy} onPress={onRetry} testID="active-retry" />}
-      <Button label="Обновить данные" variant="ghost" disabled={busy} onPress={onReload} testID="active-reload" />
+      {error.error !== 'conflict' && <Button label={workoutText("Повторить")} variant="secondary" disabled={busy} onPress={onRetry} testID="active-retry" />}
+      <Button label={workoutText("Обновить данные")} variant="ghost" disabled={busy} onPress={onReload} testID="active-reload" />
     </>}
   </View>;
 }

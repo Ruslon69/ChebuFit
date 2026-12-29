@@ -288,3 +288,30 @@ cancellation stores optional `cancelledAt` for stable elapsed-time summaries. Ol
 schema-v1 sessions without either field remain valid. Explicitly confirmed partial
 completion marks remaining slots skipped and finishes in one atomic commit;
 unconfirmed/default completion still rejects pending slots.
+
+## TASK 27.1 history and repeat boundary
+
+[History and progress](HISTORY_PROGRESS.md) derive from the existing session array,
+without another persistent history store. Old session snapshots remain readable;
+missing catalog/templates do not invalidate actual measurements. New explicit
+repeats may store optional version-1 `repeat` source/request-preference provenance.
+The envelope stays schema v1; future provenance versions are rejected explicitly.
+Repeat starts allocate fresh instances/targets, preserve the historical source,
+and use the same revision-checked single-active transaction boundary.
+
+
+## Pending completion delivery — 6 November 2026
+
+Explicit completion commands add an optional `pendingCompletions` entry to the
+same v1 snapshot as the terminal workout. A fact consists of `sessionId`,
+`completedAt` (matching the saved workout), and `localDay` captured with the
+original command. At most one fact per completed session is allowed. Older
+snapshots without the field decode unchanged; the field is omitted once empty.
+Previous app builds reject snapshots with this new field while facts are pending.
+
+The application reads committed facts and acknowledges an exact matching fact
+only after wallet confirmation. Acknowledgement changes only delivery metadata,
+uses the same revision checks, and does not publish history updates. A staged
+uncommitted slot never delivers a reward; a cold restart resolves an ambiguous
+head from the durable pointer. Historical imports and cancellation do not create
+new facts. The workout feature does not depend on Rewards.

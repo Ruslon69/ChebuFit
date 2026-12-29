@@ -1,7 +1,11 @@
-import { appConfig } from '../config/app';
+import { useSyncExternalStore } from 'react';
+import { language } from './locale';
 import { getMessages } from './messages';
 
-// Keep locale selection behind this hook when a user/device locale provider is added.
+export function useLocale() {
+  return useSyncExternalStore(language.subscribe, language.read, language.read);
+}
+
 export function useMessages() {
-  return getMessages(appConfig.defaultLocale);
+  return getMessages(useLocale());
 }

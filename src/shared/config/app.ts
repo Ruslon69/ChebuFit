@@ -1,7 +1,7 @@
 import { expo } from '../../../app.json';
-import type { AppLocale } from '../i18n/messages';
+import { currentLocale } from '../i18n/locale';
 
 export const appConfig = {
   displayName: expo.name,
-  defaultLocale: 'ru' satisfies AppLocale,
+  get defaultLocale() { return currentLocale(); },
 } as const;

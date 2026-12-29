@@ -17,7 +17,7 @@ import { Icon } from '../../../shared/ui/Icon';
 import { IconButton } from '../../../shared/ui/IconButton';
 import { catalogFoodIdentity } from '../domain/catalogFood';
 import type { CatalogFood } from '../domain/types';
-import { foodNutrientLine, getFoodCatalogMessages } from '../model/messages';
+import { searchFailureTitle, foodNutrientLine, getFoodCatalogMessages } from '../model/messages';
 import { FoodSelectionSheet } from './FoodSelectionSheet';
 import { personalFoodProviderId, personalFoodToCatalog, searchPersonalFoods } from '../../personal-foods/domain/personalFood';
 import { getPersonalFoodMessages } from '../../personal-foods/model/messages';
@@ -42,7 +42,7 @@ export function FoodSearchScreen({ context }: { context: Context }) {
   const submit = () => { Keyboard.dismiss(); void search.submit(); };
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
-    if (state.status === 'error' || (state.status === 'initial' && state.failed)) AccessibilityInfo.announceForAccessibility(state.status === 'error' && state.error === 'rateLimited' ? copy.rateLimited : copy.error);
+    if (state.status === 'error' || (state.status === 'initial' && state.failed)) AccessibilityInfo.announceForAccessibility(searchFailureTitle(copy, state.status === 'error' ? state.error : undefined));
     else if (state.status === 'empty') AccessibilityInfo.announceForAccessibility(copy.noResults);
     else if (state.status === 'searching') {
       const timer = setTimeout(() => AccessibilityInfo.announceForAccessibility(copy.searching), 600);
@@ -137,8 +137,10 @@ export function FoodSearchScreen({ context }: { context: Context }) {
       <>
         <Card testID="food-search-error">
           <View style={styles.section} accessibilityLiveRegion="polite">
-            <AppText variant="cardTitle" maxFontSizeMultiplier={t.accessibility.headingTextScale}>{state.error === 'rateLimited' ? copy.rateLimited : copy.error}</AppText>
-            <AppText tone="textSecondary" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>{state.error === 'rateLimited' ? copy.rateHint : copy.errorHint}</AppText>
+            <AppText variant="cardTitle" maxFontSizeMultiplier={t.accessibility.headingTextScale}>{searchFailureTitle(copy, state.error)}</AppText>
+            <AppText tone="textSecondary" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>{state.error === 'rateLimited' || state.error === 'server' ? copy.rateHint : copy.errorHint}</AppText>
+            <AppText variant="bodySecondary" tone="textSecondary">{copy.offlineHint}</AppText>
+            <Button label={copy.manual} onPress={createPersonal} testID="food-search-manual" />
             <Button label={copy.retry} variant="secondary" disabled={!!retryAt && Math.max(now, Date.now()) < retryAt} onPress={() => void search.retry()} testID="food-search-retry" maxFontSizeMultiplier={t.accessibility.controlTextScale} />
           </View>
         </Card>
@@ -172,6 +174,7 @@ export function FoodSearchScreen({ context }: { context: Context }) {
           {query.length > 0 && <IconButton icon="close" variant="ghost" label={copy.clear} onPress={() => changeQuery('')} testID="food-search-clear" />}
           {search.policy && <IconButton icon="search" label={copy.submit} variant="primary" disabled={Array.from(query.trim()).length < search.policy.minimumLength || state.status === 'searching' || (!!retryAt && Math.max(now, Date.now()) < retryAt)} onPress={submit} testID="food-search-submit" />}
         </View>
+        {attribution && <AppText testID="food-search-privacy" variant="caption" tone="textSecondary" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>{copy.remoteNote}</AppText>}
         <View style={[styles.actions, fontScale > 1.3 && styles.stackedActions]}>
           <Pressable accessibilityRole="button" accessibilityLabel={copy.scanLabel} onPress={() => { Keyboard.dismiss(); router.push({ pathname: '/scan-food', params: context }); }} testID="food-scan-open" style={({ pressed }) => [styles.action, pressed && { opacity: t.opacity.pressed }]}>
             <Icon name="barcode" color={t.colors.textSecondary} />
@@ -186,7 +189,6 @@ export function FoodSearchScreen({ context }: { context: Context }) {
         {personalFailed && <AppText tone="textSecondary" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>{personalCopy.personalUnavailable}</AppText>}
         {renderSearchState()}
         {attribution && <View style={styles.section}>
-          <AppText variant="caption" tone="textSecondary" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>{copy.remoteNote}</AppText>
           <View style={styles.links}>
             <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(attribution.url).catch(() => {})} style={styles.link}><AppText variant="caption" tone="textSecondary" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>{copy.source}: {attribution.name}</AppText></Pressable>
             <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(attribution.licenseUrl).catch(() => {})} style={styles.link}><AppText variant="caption" tone="textSecondary" maxFontSizeMultiplier={t.accessibility.bodyTextScale}>{attribution.license}</AppText></Pressable>

@@ -6,7 +6,7 @@ const {catalogFoodIdentity,catalogFoodToSnapshot,parseCatalogFood,previewCatalog
 const {foodNutrientLine}=load('features/food-catalog/model/messages.js');
 const {createKeyValueRecentFoodsRepository}=load('infrastructure/food-catalog/KeyValueRecentFoodsRepository.js');
 const {createFoodAddOperation}=load('application/nutrition/addCatalogFood.js');
-const {rewardFoodEntryAdded}=load('application/rewards/foodEntryRewards.js');
+const {rewardFoodEntryAdded,createFoodEntryRewardRecovery}=load('application/rewards/foodEntryRewards.js');
 const {rewardWaterGoalReached}=load('application/rewards/waterGoalRewards.js');
 const {createKeyValueNutritionRepository}=load('infrastructure/nutrition/KeyValueNutritionRepository.js');
 const {createKeyValueOrangeWalletRepository}=load('infrastructure/rewards/KeyValueOrangeWalletRepository.js');
@@ -140,6 +140,164 @@ test('wallet failure leaves committed food intact, no fake feedback, and same op
  assert.equal(first.rewardFailed,true);assert.equal(first.notice,null);assert.equal(ok(await f.recents().load()).length,1);
  assert.deepEqual(ok(await operation.submit(input)),first);assert.equal(ok(await f.nutrition().getDay(day)).diary.entries.length,1);
 });
+
+test('recovery delivers a saved historical addition on its original action day without adding food again', async () => {
+  const f = fixture();
+  f.fail('orange-wallet');
+  const first = ok(await f.add({ localDate: '2026-10-15', meal: 'dinner' }));
+  const saved = ok(await f.nutrition().getDay('2026-10-15'));
+  const [pending] = ok(await f.nutrition().listPendingAdditions());
+  assert.deepEqual(pending, { fact: first.change.fact, action: context });
+  f.fail(null);
+  const notices = [];
+  const recover = createFoodEntryRewardRecovery(f.nutrition(), f.wallet());
+  assert.equal(await recover(notice => notices.push(notice)), true);
+  assert.deepEqual(notices.map(notice => notice.amount), [17]);
+  assert.deepEqual(ok(await f.nutrition().getDay('2026-10-15')), saved);
+  assert.deepEqual(ok(await f.nutrition().listPendingAdditions()), []);
+  assert.ok(ok(await f.wallet().loadWallet()).state.ledger.every(entry => entry.grant.localDay === day));
+  assert.equal(await recover(notice => notices.push(notice)), true);
+  assert.equal(notices.length, 1);
+});
+
+test('an unfinished acknowledgement after a successful live Add replays without changing the credited wallet', async () => {
+  const f = fixture();
+  const nutrition = { ...f.nutrition(), acknowledgeAddition: async () => ({ ok: false, error: 'storageUnavailable' }) };
+  const operation = createFoodAddOperation({ nutrition, wallet: f.wallet(), recents: f.recents() });
+  const added = ok(await operation.submit({ food: (await find('бан'))[0], localDate: day, meal: 'breakfast', quantityGrams: 100, rewardContext: context }));
+  assert.equal(added.rewardFailed, false);
+  assert.equal(added.notice.amount, 17);
+  assert.equal(ok(await f.nutrition().listPendingAdditions()).length, 1);
+  const before = f.data.get('@chebufit/orange-wallet/developmentDemo');
+  const notices = [];
+  const recover = createFoodEntryRewardRecovery(f.nutrition(), f.wallet());
+  assert.equal(await recover(notice => notices.push(notice)), true);
+  assert.equal(f.data.get('@chebufit/orange-wallet/developmentDemo'), before);
+  assert.deepEqual(ok(await f.nutrition().listPendingAdditions()), []);
+  assert.deepEqual(notices, []);
+});
+
+test('editing, moving and deleting a saved entry retain its original pending Add and reserve its ID', async () => {
+  const f = fixture();
+  f.fail('orange-wallet');
+  const added = ok(await f.add());
+  const nutrition = f.nutrition();
+  const pending = ok(await nutrition.listPendingAdditions());
+  ok(await nutrition.updateEntryDetails(day, added.change.entry.id, { meal: 'lunch', quantityGrams: 75 }));
+  ok(await nutrition.deleteEntry(day, added.change.entry.id));
+  assert.deepEqual(ok(await nutrition.listPendingAdditions()), pending);
+  const collision = n.createNutritionService({
+    ...createKeyValueNutritionRepository(f.storage, 'real'), identity: 'pending-id-' + fixtures,
+  }, { now: () => stamp, nextId: () => added.change.entry.id });
+  const repeated = await collision.addEntry({ localDate: day, meal: 'lunch', food: added.change.entry.food, quantityGrams: 100 }, context);
+  assert.equal(repeated.error, 'duplicateEntryId');
+  f.fail(null);
+  assert.equal(await createFoodEntryRewardRecovery(nutrition, f.wallet())(() => {}), true);
+  assert.deepEqual(ok(await nutrition.getDay(day)).diary.entries, []);
+  assert.equal(ok(await f.wallet().loadWallet()).balance, 265);
+});
+
+test('several pending additions retain each action day and obey daily caps across concurrent recovery calls', async () => {
+  const f = fixture();
+  f.fail('orange-wallet');
+  ok(await f.add({ localDate: '2026-10-15' }));
+  ok(await f.add({ localDate: '2026-10-15' }));
+  ok(await f.add({ localDate: '2026-10-15', rewardContext: { localDay: '2026-10-19', occurredAt: '2026-10-19T12:00:00Z' } }));
+  const diary = ok(await f.nutrition().getDay('2026-10-15'));
+  f.fail(null);
+  const notices = [], recover = createFoodEntryRewardRecovery(f.nutrition(), f.wallet());
+  const outcomes = await Promise.all(Array.from({ length: 5 }, () => recover(notice => notices.push(notice))));
+  assert.ok(outcomes.every(Boolean));
+  assert.deepEqual(notices.map(notice => notice.amount), [17, 7]);
+  assert.equal(ok(await f.wallet().loadWallet()).balance, 272);
+  assert.deepEqual(ok(await f.nutrition().listPendingAdditions()), []);
+  assert.deepEqual(ok(await f.nutrition().getDay('2026-10-15')), diary);
+});
+
+test('live Add racing with startup recovery produces one reward notice and one diary entry', async () => {
+  const f = fixture(), notices = [];
+  let releaseAdd, markSaved;
+  const released = new Promise(resolve => { releaseAdd = resolve; });
+  const saved = new Promise(resolve => { markSaved = resolve; });
+  const source = f.nutrition();
+  const operation = createFoodAddOperation({
+    nutrition: {
+      ...source,
+      async addEntry(...args) {
+        const result = await source.addEntry(...args);
+        markSaved();
+        await released;
+        return result;
+      },
+    },
+    wallet: f.wallet(), recents: f.recents(),
+  });
+  const pending = operation.submit({ food: (await find('бан'))[0], localDate: day, meal: 'breakfast', quantityGrams: 100, rewardContext: context });
+  await saved;
+  const recover = createFoodEntryRewardRecovery(f.nutrition(), f.wallet());
+  assert.equal(await recover(notice => notices.push(notice)), true);
+  releaseAdd();
+  const result = ok(await pending);
+  if (result.notice) notices.push(result.notice);
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0].amount, 17);
+  assert.equal(ok(await f.wallet().loadWallet()).balance, 265);
+  assert.equal(ok(await f.nutrition().getDay(day)).diary.entries.length, 1);
+  assert.deepEqual(ok(await f.nutrition().listPendingAdditions()), []);
+});
+
+test('a tentative cached diary write must be confirmed before recovery can grant a reward', async () => {
+  const f = fixture(), repository = createKeyValueNutritionRepository(f.storage, 'real');
+  let rejectSave = true;
+  const nutrition = n.createNutritionService({
+    ...repository, identity: 'cached-food-source-' + fixtures,
+    async save(state) {
+      if (!rejectSave) return repository.save(state);
+      f.data.set('@chebufit/nutrition/real', JSON.stringify(state));
+      return { ok: false, error: 'storageUnavailable' };
+    },
+  }, { now: () => stamp, nextId: () => 'cached-food-entry' });
+  const operation = createFoodAddOperation({ nutrition, wallet: f.wallet(), recents: f.recents() });
+  const added = await operation.submit({ food: (await find('бан'))[0], localDate: day, meal: 'breakfast', quantityGrams: 100, rewardContext: context });
+  assert.equal(added.ok, false);
+  const notices = [], recover = createFoodEntryRewardRecovery(nutrition, f.wallet());
+  assert.equal(await recover(notice => notices.push(notice)), false);
+  assert.equal(ok(await f.wallet().loadWallet()).balance, 248);
+  assert.deepEqual(notices, []);
+  rejectSave = false;
+  assert.equal(await recover(notice => notices.push(notice)), true);
+  assert.equal(ok(await f.wallet().loadWallet()).balance, 265);
+  assert.equal(ok(await nutrition.getDay(day)).diary.entries.length, 1);
+});
+
+test('a cached wallet credit after a rejected native write cannot clear a pending food addition', async () => {
+  const f = fixture(), cache = new Map();
+  let rejectWalletWrites = true;
+  const wallet = r.createOrangeWalletService({
+    ...createKeyValueOrangeWalletRepository({
+      async getItem(key) { return cache.get(key) ?? f.storage.getItem(key); },
+      async setItem(key, value) {
+        cache.set(key, value);
+        if (rejectWalletWrites) throw Error('Native wallet write failed');
+        await f.storage.setItem(key, value);
+      },
+    }, 'developmentDemo'), identity: 'cached-food-wallet-' + fixtures,
+  }, { now: () => stamp });
+  const nutrition = f.nutrition();
+  const operation = createFoodAddOperation({ nutrition, wallet, recents: f.recents() });
+  const result = ok(await operation.submit({ food: (await find('бан'))[0], localDate: day, meal: 'breakfast', quantityGrams: 100, rewardContext: context }));
+  assert.equal(result.rewardFailed, true);
+  const notices = [], recover = createFoodEntryRewardRecovery(nutrition, wallet);
+  assert.equal(await recover(notice => notices.push(notice)), false);
+  assert.equal(ok(await nutrition.listPendingAdditions()).length, 1);
+  assert.equal(ok(await f.wallet().loadWallet()).balance, 248);
+  rejectWalletWrites = false;
+  assert.equal(await recover(notice => notices.push(notice)), true);
+  assert.deepEqual(notices, []);
+  assert.deepEqual(ok(await nutrition.listPendingAdditions()), []);
+  cache.clear();
+  assert.equal(ok(await wallet.loadWallet()).balance, 265);
+});
 test('recent failure never undoes committed diary/rewards or asks user to repeat Add',async()=>{
  const f=fixture();f.fail('recent-foods');const added=ok(await f.add());assert.equal(added.recentSaved,false);assert.equal(added.notice.amount,17);assert.equal(added.change.view.diary.entries.length,1);
 });
@@ -166,4 +324,68 @@ test('provider duplicate identities collapse into one stable result; subscriber 
 test('catalog normalization rejects invalid identity, barcode, image URL, serving, and fractional canonical nutrients',async()=>{
  const food=(await find('tilda'))[0];
  for(const changes of [{source:{providerId:'',foodId:'a'}},{barcode:''},{barcode:2},{imageUrl:'file:///private/file'},{serving:{label:'piece',grams:0}},{nutrients:{...food.nutrients,proteinMg:1.5}}])assert.equal(parseCatalogFood({...food,...changes}).ok,false);
+});
+
+test('last selected meal earns one orange independently of size, daily cap survives re-add and changes', async () => {
+  const f = fixture();
+  ok(await f.nutrition().setPlannedMeals(['breakfast','dinner']));
+  const first = ok(await f.add());
+  assert.equal(first.notice.amount, 17);
+  assert.deepEqual(first.change.view.plan.missing, ['dinner']);
+  assert.equal(ok(await f.add({meal:'snacks'})).notice, null);
+  const last = ok(await f.add({meal:'dinner', quantityGrams:0.1}));
+  assert.equal(last.notice.amount, 1);
+  assert.equal(last.change.fact.completedPlan, true);
+  ok(await f.nutrition().deleteEntry(day, last.change.entry.id));
+  assert.equal(ok(await f.add({meal:'dinner'})).notice, null);
+  ok(await f.nutrition().setPlannedMeals(['lunch']));
+  assert.equal(ok(await f.add({meal:'lunch'})).notice, null);
+  const grants = ok(await f.wallet().loadWallet()).state.ledger.filter(e => e.grant.eventType === 'plannedMealsCompleted');
+  assert.equal(grants.length, 1);
+  assert.deepEqual(ok(await f.nutrition().listPendingAdditions()), []);
+});
+
+test('single planned meal combines with welcome, historical logging and corrections cannot earn plan bonus', async () => {
+  const f = fixture();
+  ok(await f.nutrition().setPlannedMeals(['breakfast']));
+  const first = ok(await f.add());
+  assert.equal(first.notice.amount, 18);
+  const g = fixture();
+  ok(await g.nutrition().setPlannedMeals(['lunch']));
+  const past = ok(await g.add({localDate:'2026-10-17',meal:'lunch'}));
+  assert.equal(past.change.fact.completedPlan, undefined);
+  assert.equal(past.notice.amount, 17);
+  const added = ok(await g.add());
+  ok(await g.nutrition().moveEntry(day, added.change.entry.id, 'lunch'));
+  assert.deepEqual(ok(await g.nutrition().listPendingAdditions()), []);
+  assert.equal(ok(await g.wallet().loadWallet()).state.ledger.some(e=>e.grant.eventType==='plannedMealsCompleted'),false);
+});
+
+test('interrupted plan reward survives settings changes and deletion, no duplicate on replay', async () => {
+  const f = fixture();
+  ok(await f.nutrition().setPlannedMeals(['dinner']));
+  f.fail('orange-wallet');
+  const added = ok(await f.add({ meal:'dinner' }));
+  assert.equal(added.rewardFailed, true);
+  f.fail(null);
+  ok(await f.nutrition().setPlannedMeals([]));
+  ok(await f.nutrition().deleteEntry(day, added.change.entry.id));
+  const [pending] = ok(await f.nutrition().listPendingAdditions());
+  assert.equal(pending.fact.completedPlan, true);
+  const recover = createFoodEntryRewardRecovery(f.nutrition(),f.wallet()), amounts = [];
+  await Promise.all([recover(n=>amounts.push(n.amount)),recover(n=>amounts.push(n.amount))]);
+  assert.deepEqual(amounts,[18]);
+  assert.deepEqual(ok(await f.nutrition().listPendingAdditions()), []);
+});
+
+test('search distinguishes an unavailable provider from rate limits and connection issues', () => {
+  const { getFoodCatalogMessages, searchFailureTitle } = load('features/food-catalog/model/messages.js');
+  for (const locale of ['ru', 'en']) {
+    const copy = getFoodCatalogMessages(locale);
+    assert.equal(searchFailureTitle(copy, 'server'), copy.serverError);
+    assert.equal(searchFailureTitle(copy, 'rateLimited'), copy.rateLimited);
+    assert.equal(searchFailureTitle(copy, 'network'), copy.error);
+    assert.notEqual(copy.serverError, copy.error);
+    assert.ok(copy.offlineHint && copy.manual);
+  }
 });

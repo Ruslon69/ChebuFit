@@ -27,7 +27,8 @@ export type WorkoutSessionStatus = 'inProgress' | 'completed' | 'cancelled';
 export type ExecutionSet = Readonly<{ id: string; order: number; source: 'planned' | 'extra'; status: 'pending' | 'completed' | 'skipped'; resultSetId?: string; skippedAt?: string }>;
 export type RestTimer = Readonly<{ id: string; duration: DurationMilliseconds; startedAt: string; updatedAt: string; status: 'running' | 'paused' | 'finished' | 'skipped'; endsAt?: string; remaining?: DurationMilliseconds }>;
 export type WorkoutExecution = Readonly<{ schemaVersion: 1; restDuration: DurationMilliseconds; timer: RestTimer | null; exercises: readonly Readonly<{ exerciseInstanceId: string; sets: readonly ExecutionSet[] }>[] }>;
-export type WorkoutSession = Readonly<{ id: string; name?: string; templateId?: string; startedAt: string; completedAt?: string; cancelledAt?: string; status: WorkoutSessionStatus; exercises: readonly WorkoutSessionExercise[]; execution?: WorkoutExecution }>;
+export type WorkoutRepeatOrigin = Readonly<{ schemaVersion: 1; sourceSessionId: string; useCompletedSetsAsTargets: boolean }>;
+export type WorkoutSession = Readonly<{ id: string; name?: string; templateId?: string; startedAt: string; completedAt?: string; cancelledAt?: string; status: WorkoutSessionStatus; exercises: readonly WorkoutSessionExercise[]; execution?: WorkoutExecution; repeat?: WorkoutRepeatOrigin }>;
 export const maxRestDuration = 86_400_000;
 export const defaultRestDuration = 90_000 as DurationMilliseconds;
 
@@ -122,12 +123,20 @@ export function parseWorkoutTemplate(value: unknown): WorkoutResult<WorkoutTempl
   return success(immutable({ id: value.id, name: value.name, ...(value.description !== undefined ? { description: value.description as string } : {}), exercises: exercises.value, createdAt: value.createdAt, updatedAt: value.updatedAt }));
 }
 export function parseWorkoutSession(value: unknown): WorkoutResult<WorkoutSession> {
-  if (!isRecord(value) || !hasOnlyKeys(value, ['id', 'name', 'templateId', 'startedAt', 'completedAt', 'cancelledAt', 'status', 'exercises', 'execution']) || !isWorkoutId(value.id)
+  if (!isRecord(value) || !hasOnlyKeys(value, ['id', 'name', 'templateId', 'startedAt', 'completedAt', 'cancelledAt', 'status', 'exercises', 'execution', 'repeat']) || !isWorkoutId(value.id)
     || value.name !== undefined && !isWorkoutText(value.name, workoutLimits.name)
     || (value.templateId !== undefined && (!isWorkoutId(value.templateId) || value.templateId === value.id)) || !['inProgress', 'completed', 'cancelled'].includes(value.status as string)) return failure('invalidSession');
   if (!isWorkoutTimestamp(value.startedAt) || (value.completedAt !== undefined && !isWorkoutTimestamp(value.completedAt))) return failure('invalidTimestamp');
   if (value.status === 'completed' ? value.completedAt === undefined || (value.completedAt as string) < value.startedAt : value.completedAt !== undefined) return failure('invalidTransition');
   if (value.cancelledAt !== undefined && (!isWorkoutTimestamp(value.cancelledAt) || value.cancelledAt < value.startedAt || value.status !== 'cancelled')) return failure('invalidTimestamp', 'cancelledAt');
+  let repeat: WorkoutRepeatOrigin | undefined;
+  if (value.repeat !== undefined) {
+    const origin = value.repeat;
+    if (!isRecord(origin) || !isMetricInteger(origin.schemaVersion) || origin.schemaVersion < 1) return failure('invalidSession', 'repeat');
+    if (origin.schemaVersion !== 1) return failure('unsupportedSchema', 'repeat.schemaVersion');
+    if (!hasOnlyKeys(origin, ['schemaVersion', 'sourceSessionId', 'useCompletedSetsAsTargets']) || !isWorkoutId(origin.sourceSessionId) || origin.sourceSessionId === value.id || typeof origin.useCompletedSetsAsTargets !== 'boolean') return failure('invalidSession', 'repeat');
+    repeat = { schemaVersion: 1, sourceSessionId: origin.sourceSessionId, useCompletedSetsAsTargets: origin.useCompletedSetsAsTargets };
+  }
   const ids = new Set([value.id]), startedAt = value.startedAt, endedAt = (value.completedAt ?? value.cancelledAt) as string | undefined;
   const exercises = ordered<WorkoutSessionExercise>(value.exercises, workoutLimits.exercises, ids, entry => {
     if (!isRecord(entry) || !hasOnlyKeys(entry, ['id', 'exerciseId', 'order', 'sets', 'notes', 'trackingType', 'plannedSets']) || !isWorkoutId(entry.id)
@@ -142,7 +151,7 @@ export function parseWorkoutSession(value: unknown): WorkoutResult<WorkoutSessio
   if (!exercises.ok) return exercises;
   if (value.status === 'completed' && !exercises.value.some(entry => entry.sets.length > 0)) return failure('invalidSession', 'emptyCompletion');
   const session: WorkoutSession = { id: value.id, ...(value.name !== undefined ? { name: value.name as string } : {}), ...(value.templateId !== undefined ? { templateId: value.templateId as string } : {}), startedAt,
-    ...(value.completedAt !== undefined ? { completedAt: value.completedAt as string } : {}), ...(value.cancelledAt !== undefined ? { cancelledAt: value.cancelledAt as string } : {}), status: value.status as WorkoutSessionStatus, exercises: exercises.value };
+    ...(value.completedAt !== undefined ? { completedAt: value.completedAt as string } : {}), ...(value.cancelledAt !== undefined ? { cancelledAt: value.cancelledAt as string } : {}), status: value.status as WorkoutSessionStatus, exercises: exercises.value, ...(repeat ? { repeat } : {}) };
   if (value.execution === undefined) return success(immutable(session));
   const execution = parseWorkoutExecution(value.execution, session); if (!execution.ok) return execution;
   return success(immutable({ ...session, execution: execution.value }));

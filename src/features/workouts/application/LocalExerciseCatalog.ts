@@ -1,7 +1,8 @@
+import { currentLocale } from '../../../shared/i18n/locale';
 import { matchesEquipment, matchesExerciseGroup, parseExerciseCatalogNumber, parseExerciseId, type Exercise, type ExerciseId } from '../domain/exercise';
 import type { ExerciseCatalogQuery, ExerciseCatalogRepository } from './ExerciseCatalogRepository';
 const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
-const alphabetical = (a: Exercise, b: Exercise) => a.content.ru.name.localeCompare(b.content.ru.name, 'ru') || a.id.localeCompare(b.id);
+const alphabetical = (a: Exercise, b: Exercise) => (a.content[currentLocale()] ?? a.content.ru).name.localeCompare((b.content[currentLocale()] ?? b.content.ru).name, currentLocale()) || a.id.localeCompare(b.id);
 function rank(exercise: Exercise, text: string) {
   const names = Object.values(exercise.content).map(content => normalize(content.name));
   if (names.some(name => name === text)) return 0;
@@ -15,7 +16,7 @@ export function createLocalExerciseCatalog(source: readonly Exercise[], idAliase
     const content = Object.fromEntries(Object.entries(exercise.content).filter(([, value]) => value !== undefined).map(([locale, value]) => [locale, Object.freeze({ ...value, instructions: Object.freeze([...value.instructions]), ...(value.tips ? { tips: Object.freeze([...value.tips]) } : {}) })]));
     return Object.freeze({ ...exercise, content: Object.freeze(content) as Exercise['content'], aliases: Object.freeze([...exercise.aliases]), primaryMuscles: Object.freeze([...exercise.primaryMuscles]), ...(exercise.secondaryMuscles ? { secondaryMuscles: Object.freeze([...exercise.secondaryMuscles]) } : {}), equipment: Object.freeze([...exercise.equipment]), ...(exercise.additionalGroups ? { additionalGroups: Object.freeze([...exercise.additionalGroups]) } : {}), ...(exercise.media ? { media: Object.freeze({ ...exercise.media, ...(exercise.media.phaseAssetKeys ? { phaseAssetKeys: Object.freeze({ ...exercise.media.phaseAssetKeys }) } : {}) }) } : {}) });
   });
-  const all: readonly Exercise[] = Object.freeze(frozen.sort(alphabetical));
+  const all: readonly Exercise[] = Object.freeze(frozen);
   if (new Set(all.map(exercise => exercise.id)).size !== all.length) throw new Error('Duplicate exercise identity');
   if (all.some(exercise => !parseExerciseCatalogNumber(exercise.catalogNumber))) throw new Error('Invalid exercise catalog number');
   if (new Set(all.map(exercise => exercise.catalogNumber)).size !== all.length) throw new Error('Duplicate exercise catalog number');
@@ -25,7 +26,7 @@ export function createLocalExerciseCatalog(source: readonly Exercise[], idAliase
     if (!parseExerciseId(alias) || byId.has(alias as ExerciseId) || !byId.has(target)) throw new Error('Invalid exercise identity alias');
   }
   return {
-    getAll: () => all,
+    getAll: () => Object.freeze([...all].sort(alphabetical)),
     getById: id => byId.get(id) ?? byId.get(alternateIds.get(id) as ExerciseId) ?? null,
     search: ({ text = '', group, muscle, equipment }: ExerciseCatalogQuery = {}) => {
       const query = normalize(text);

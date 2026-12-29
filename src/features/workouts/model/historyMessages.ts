@@ -1,0 +1,48 @@
+import type { AppLocale } from '../../../shared/i18n/messages';
+
+const ru = {
+  history: 'История тренировок', historyShort: 'История', historyHint: 'Каждая тренировка — часть вашего пути.',
+  progress: 'Прогресс тренировок', progressShort: 'Прогресс', progressHint: 'Ваши усилия в цифрах. Только записанные результаты.',
+  entryHint: 'История, результаты и личные рекорды', details: 'Результаты тренировки', fullName: 'Полное название', showFullName: 'Показать полное название', workout: 'Тренировка', unnamed: 'Тренировка без названия',
+  newest: 'Сначала новые', oldest: 'Сначала старые', filters: 'Фильтры', apply: 'Применить', reset: 'Сбросить', close: 'Закрыть',
+  from: 'Дата с', to: 'Дата по', dateHint: 'ДД.ММ.ГГГГ', localDates: 'Даты по местному времени, включительно.',
+  invalidDate: 'Введите существующие даты в формате ДД.ММ.ГГГГ. Начало не должно быть позже конца.',
+  exercise: 'Упражнение', template: 'Шаблон', allExercises: 'Все упражнения', allTemplates: 'Все шаблоны', search: 'Найти упражнение',
+  deletedTemplate: 'Шаблон удалён', missingExercise: 'Упражнение недоступно', currentName: 'Название из текущего каталога', changedTracking: 'Тип учёта в каталоге изменён. Здесь сохранён исходный.',
+  empty: 'История начинается с движения', emptyHint: 'Завершите первую тренировку — её результаты появятся здесь.',
+  noMatches: 'В этом диапазоне пока пусто', noMatchesHint: 'Измените даты или сбросьте фильтры, чтобы увидеть другие тренировки.',
+  emptyProgress: 'Прогресс ещё впереди', emptyProgressHint: 'Завершённые тренировки помогут увидеть ваши результаты со временем.',
+  loading: 'Загрузка результатов', retry: 'Повторить загрузку', error: 'Не удалось загрузить результаты. Проверьте доступ к хранилищу и попробуйте снова.',
+  corrupt: 'Сохранённые данные повреждены. Они не были изменены. Для восстановления понадобится проверка данных.',
+  unsupported: 'Эти данные созданы более новой версией приложения. Обновите ChebuFit, чтобы открыть их.',
+  missing: 'Тренировка не найдена.', uncertain: 'Сохранение не подтверждено. Перезапустите приложение, чтобы проверить результат. Повторный старт заблокирован.',
+  activeConflict: 'Другая тренировка уже идёт. Продолжите её перед повтором этой тренировки.',
+  unsafeActive: 'Сначала завершите сохранение или проверьте незаписанный ввод в активной тренировке.',
+  repeatError: 'Не удалось начать повтор. Проверьте доступность упражнений и попробуйте ещё раз.',
+  repeat: 'Повторить тренировку', repeatTitle: 'Начать заново?', repeatHint: 'Будет создана новая тренировка. Эти результаты останутся в истории.',
+  reuse: 'Предыдущие результаты как цели', reuseHint: 'Только завершённые подходы. Пропущенные подходы не переносятся.', start: 'Начать тренировку', cancel: 'Отмена', continue: 'К активной тренировке',
+  completed: 'Завершена', cancelled: 'Отменена', readOnly: 'Сохранённые результаты · только чтение', duration: 'Длительность', exercises: 'Упражнения', sets: 'Подходы',
+  completedWorkouts: 'Тренировки', completedSets: 'Завершённые подходы', frequency: 'Частота тренировок', activeDays: 'Дней с тренировками', last28: 'За последние 28 дней',
+  perWeek: 'в неделю', allTime: 'За всё время', noSets: 'Нет записанных подходов', skipped: 'Пропущен', unresolved: 'Не завершён', skipsUnknown: 'Данные о пропусках не записывались.',
+  set: 'Подход', extra: 'доп.', reps: 'повт.', kg: 'кг', seconds: 'с', meters: 'м', minutes: 'мин', hours: 'ч', unknown: 'Не записано',
+  latestWeight: 'Последний записанный вес', maxWeight: 'Максимальный вес', maxReps: 'Максимум повторений', totalReps: 'Всего повторений', totalDuration: 'Суммарное время', totalDistance: 'Суммарная дистанция',
+  records: 'Личные рекорды', weightReps: 'Вес и повторения', repsOnly: 'Повторения', timed: 'Время и дистанция',
+  chart: 'Динамика результатов', chartWeight: 'Вес', chartReps: 'Повторения', chartDuration: 'Время', chartDistance: 'Дистанция',
+  chartHint: 'Максимальный записанный результат за тренировку. По дате её начала.', singlePoint: 'Первая точка есть. Следующая тренировка покажет динамику.',
+  noChart: 'Пока нет записанных значений для этого показателя.', dateAxis: 'Дата тренировки', volumeRecord: 'Внешний объём за подход', volumeUnit: 'кг × повт.',
+  volumeTotal: 'Записанный внешний объём', volumeHint: 'Только записанная внешняя нагрузка. Вес тела и подходы без веса не учитываются.', noRecords: 'Пока нет сопоставимых рекордов.',
+  timedRecordHint: 'Время и дистанция показаны без рекордов: больше не всегда значит лучше.', noExercise: 'Нет упражнений с записанными результатами.', chooseExercise: 'Выбрать упражнение',
+};
+export type HistoryMessages = { [K in keyof typeof ru]: string };
+const en: HistoryMessages = {
+  history: 'Workout history', historyShort: 'History', historyHint: 'Every workout is part of your journey.', progress: 'Workout progress', progressShort: 'Progress', progressHint: 'Your effort in numbers. Recorded results only.',
+  entryHint: 'History, results and personal records', details: 'Workout results', fullName: 'Full workout name', showFullName: 'Show full name', workout: 'Workout', unnamed: 'Untitled workout', newest: 'Newest first', oldest: 'Oldest first', filters: 'Filters', apply: 'Apply', reset: 'Reset', close: 'Close',
+  from: 'From date', to: 'To date', dateHint: 'DD.MM.YYYY', localDates: 'Inclusive dates in your local time.', invalidDate: 'Enter valid dates as DD.MM.YYYY. Start must not be after end.',
+  exercise: 'Exercise', template: 'Template', allExercises: 'All exercises', allTemplates: 'All templates', search: 'Find an exercise', deletedTemplate: 'Template deleted', missingExercise: 'Exercise unavailable', currentName: 'Name from the current catalog', changedTracking: 'The catalog tracking type has changed. Original tracking is retained here.',
+  empty: 'History starts with movement', emptyHint: 'Finish your first workout to see its results here.', noMatches: 'Nothing in this range yet', noMatchesHint: 'Change the dates or reset filters to see other workouts.', emptyProgress: 'Progress is ahead', emptyProgressHint: 'Completed workouts will reveal your results over time.',
+  loading: 'Loading results', retry: 'Try loading again', error: 'Could not load results. Check storage access and try again.', corrupt: 'Saved data is damaged. It has not been changed. Data inspection is needed to recover it.', unsupported: 'This data was created by a newer app version. Update ChebuFit to open it.', missing: 'Workout not found.', uncertain: 'Save could not be confirmed. Restart the app to check the result. Repeated starts are blocked.',
+  activeConflict: 'Another workout is in progress. Continue it before repeating this workout.', unsafeActive: 'Finish saving or check unsaved inputs in the active workout first.', repeatError: 'Could not start a repeat. Check exercise availability and try again.', repeat: 'Repeat workout', repeatTitle: 'Start again?', repeatHint: 'A new workout will be created. These results will stay in history.', reuse: 'Use previous results as targets', reuseHint: 'Completed sets only. Skipped sets are excluded.', start: 'Start workout', cancel: 'Cancel', continue: 'Open active workout',
+  completed: 'Completed', cancelled: 'Cancelled', readOnly: 'Saved results · read only', duration: 'Duration', exercises: 'Exercises', sets: 'Sets', completedWorkouts: 'Workouts', completedSets: 'Completed sets', frequency: 'Training frequency', activeDays: 'Days with workouts', last28: 'Last 28 days', perWeek: 'per week', allTime: 'All time', noSets: 'No recorded sets', skipped: 'Skipped', unresolved: 'Incomplete', skipsUnknown: 'Skipped sets were not recorded.', set: 'Set', extra: 'extra', reps: 'reps', kg: 'kg', seconds: 's', meters: 'm', minutes: 'min', hours: 'h', unknown: 'Not recorded',
+  latestWeight: 'Latest recorded weight', maxWeight: 'Maximum weight', maxReps: 'Maximum repetitions', totalReps: 'Total repetitions', totalDuration: 'Total time', totalDistance: 'Total distance', records: 'Personal records', weightReps: 'Weight and repetitions', repsOnly: 'Repetitions', timed: 'Time and distance', chart: 'Result progression', chartWeight: 'Weight', chartReps: 'Repetitions', chartDuration: 'Time', chartDistance: 'Distance', chartHint: 'Maximum recorded result per workout, by workout start date.', singlePoint: 'Your first point is here. The next workout will show progression.', noChart: 'No recorded values for this metric yet.', dateAxis: 'Workout date', volumeRecord: 'External-load volume per set', volumeTotal: 'Recorded external-load volume', volumeUnit: 'kg × reps', volumeHint: 'Recorded external load only. Body mass and sets without weight are excluded.', noRecords: 'No comparable records yet.', timedRecordHint: 'Time and distance have no records here: higher is not always better.', noExercise: 'No exercises with recorded results.', chooseExercise: 'Choose an exercise',
+};
+export function getHistoryMessages(locale: AppLocale): HistoryMessages { return locale === 'en' ? en : ru; }

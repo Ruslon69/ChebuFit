@@ -22,28 +22,28 @@ export function WaterCard({ water, onAdd, onRemove, copy, format }: Presentation
   water: TodayViewModel['water']; onAdd: () => void; onRemove: () => void;
 }) {
   const { consumedMl, targetMl } = water;
-  const ready = consumedMl !== null && targetMl !== null;
+  const ready = consumedMl !== null && targetMl !== null && targetMl > 0;
   const complete = ready && consumedMl >= targetMl;
   return (
-    <Card testID="today-water">
-      <View style={styles.content}>
+    <Card testID="today-water" style={styles.waterCard}>
+      <View style={styles.waterContent}>
         <View style={styles.row}>
           <View style={styles.waterHeading}>
             <View style={styles.waterIcon}><Icon name="water" color={tokens.colors.success} /></View>
             <AppText variant="cardTitle">{copy.water}</AppText>
           </View>
           <AppText variant="caption" tone={complete ? 'success' : 'textSecondary'} accessibilityLiveRegion="polite">
-            {!ready ? copy.waterUnavailable : complete ? copy.waterComplete : copy.waterRemaining(format.number((targetMl - consumedMl) / 1000))}
+            {!ready ? copy.waterUnavailable : complete ? copy.waterComplete : copy.waterRemaining(format.litres(targetMl - consumedMl))}
           </AppText>
         </View>
         <View style={styles.row}>
-          <AppText variant="sectionTitle" testID="today-water-value">{ready ? format.number(consumedMl / 1000) : '—'} <AppText variant="bodySecondary" tone="textSecondary">/ {ready ? format.number(targetMl / 1000) : '—'} {copy.litres}</AppText></AppText>
+          <AppText variant="sectionTitle" testID="today-water-value">{ready ? format.litres(consumedMl) : '—'} <AppText variant="bodySecondary" tone="textSecondary">/ {ready ? format.litres(targetMl) : '—'} {copy.litres}</AppText></AppText>
           <View style={styles.waterControls}>
             <IconButton icon="minus" label={copy.waterRemoveLabel(water.portionMl)} disabled={!ready || consumedMl === 0} onPress={onRemove} testID="today-water-remove" />
             <Button label={copy.waterAdd(water.portionMl)} accessibilityLabel={copy.waterAddLabel(water.portionMl)} variant="secondary" disabled={!ready} onPress={onAdd} testID="today-water-add" />
           </View>
         </View>
-        <ProgressBar value={ready ? consumedMl / targetMl : 0} tone="success" label={copy.water} testID="today-water-progress" />
+        {ready && <ProgressBar value={consumedMl / targetMl} tone="success" label={copy.water} testID="today-water-progress" />}
       </View>
     </Card>
   );
@@ -75,7 +75,7 @@ export function MealsOverview({ meals, onOpen, copy, format }: Presentation & {
   );
 }
 
-export function WorkoutCard({ workout, onStart, copy }: { workout: TodayViewModel['workout']; onStart: () => void; copy: TodayCopy }) {
+export function WorkoutCard({ workout, workoutState = 'ready', onStart, copy }: { workoutState?: TodayViewModel['workoutState']; workout: TodayViewModel['workout']; onStart: () => void; copy: TodayCopy }) {
   return (
     <View style={styles.content} testID="today-workout">
       <SectionHeader title={copy.workout} />
@@ -84,11 +84,11 @@ export function WorkoutCard({ workout, onStart, copy }: { workout: TodayViewMode
           <View style={styles.workoutHeading}>
             <View style={styles.workoutIcon}><Icon name="workouts" color={tokens.colors.text} /></View>
             <View style={styles.workoutSummary}>
-              <AppText variant="sectionTitle">{workout.title}</AppText>
-              <AppText variant="bodySecondary" tone="textSecondary">{copy.workoutDetails(workout.exerciseCount, workout.durationMinutes)}</AppText>
+              <AppText variant="sectionTitle">{workout?.title || (workout ? copy.workoutUnnamed : workoutState === 'loading' ? copy.workoutLoading : workoutState === 'unavailable' ? copy.workoutUnavailable : copy.emptyWorkout)}</AppText>
+              <AppText variant="bodySecondary" tone="textSecondary">{workout ? copy.workoutDetails(workout.exerciseCount, workout.durationMinutes) : copy.chooseWorkout}</AppText>
             </View>
           </View>
-          <Button label={copy.startWorkout} onPress={onStart} testID="today-workout-start" />
+          <Button label={workout?.active ? copy.continueWorkout : copy.chooseWorkout} onPress={onStart} testID="today-workout-start" />
         </View>
       </Card>
     </View>
@@ -96,17 +96,18 @@ export function WorkoutCard({ workout, onStart, copy }: { workout: TodayViewMode
 }
 
 export function WeightCard({ weight, onOpen, copy, format }: Presentation & {
-  weight: TodayViewModel['weight']; onOpen: () => void;
+  weight: NonNullable<TodayViewModel['weight']>; onOpen: () => void;
 }) {
   return (
     <Card testID="today-weight">
       <View style={styles.content}>
         <SectionHeader title={copy.weight} action={{ label: copy.history, onPress: onOpen }} />
         <AppText variant="pageTitle">{format.weight(weight.kg)} <AppText variant="body" tone="textSecondary">{copy.kg}</AppText></AppText>
-        <View style={styles.weightChange}>
-          <Badge label={`${format.change(weight.changeKg)} ${copy.kg}`} tone={weight.changeTone} />
-          <AppText variant="bodySecondary" tone="textSecondary">{copy.weightPeriod(weight.periodDays)}</AppText>
-        </View>
+        <AppText variant="bodySecondary" tone="textSecondary">{weight.date}</AppText>
+        {weight.changeKg !== null && weight.since && <View style={styles.weightChange}>
+          <Badge label={`${format.change(weight.changeKg)} ${copy.kg}`} tone="neutral" />
+          <AppText variant="bodySecondary" tone="textSecondary">{copy.weightPeriod(weight.since)}</AppText>
+        </View>}
       </View>
     </Card>
   );
@@ -115,6 +116,8 @@ export function WeightCard({ weight, onOpen, copy, format }: Presentation & {
 const styles = StyleSheet.create({
   content: { gap: tokens.spacing.lg },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: tokens.spacing.sm },
+  waterCard: { paddingVertical: tokens.spacing.lg },
+  waterContent: { gap: tokens.spacing.sm },
   waterControls: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: tokens.spacing.sm },
   waterHeading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   waterIcon: { padding: tokens.spacing.sm, backgroundColor: tokens.colors.successSubtle, borderRadius: tokens.radii.control },

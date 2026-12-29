@@ -4,6 +4,8 @@ import { shiftDiaryDate } from './diaryPresentation';
 
 const translations = {
   ru: {
+    plan: 'План на сегодня', planAdd: (meal: string) => `Записать · ${meal}`, planEdit: 'Изменить план', planDone: 'Все приёмы пищи записаны',
+    planCount: (done: number, total: number) => `Записано ${done} из ${total}`,
     title: 'Питание', today: 'Сегодня', yesterday: 'Вчера', previous: 'Предыдущий день', next: 'Следующий день',
     overview: 'Открыть Сегодня', returnToday: 'Вернуться к сегодняшнему дню',
     kcal: 'ккал', grams: 'г', of: 'из', remaining: 'Осталось', overTarget: 'Сверх цели',
@@ -19,6 +21,8 @@ const translations = {
     searchLater: 'Поиск продуктов появится на следующем этапе.', invalidContext: 'Не удалось открыть выбранный приём пищи.', back: 'Вернуться к дневнику',
   },
   en: {
+    plan: 'Today’s plan', planAdd: (meal: string) => `Log · ${meal}`, planEdit: 'Edit plan', planDone: 'All planned meals logged',
+    planCount: (done: number, total: number) => `${done} of ${total} logged`,
     title: 'Nutrition', today: 'Today', yesterday: 'Yesterday', previous: 'Previous day', next: 'Next day',
     overview: 'Open Today', returnToday: 'Return to today', kcal: 'kcal', grams: 'g', of: 'of', remaining: 'Remaining', overTarget: 'Above target',
     macros: { protein: 'Protein', fat: 'Fat', carbs: 'Carbs' },

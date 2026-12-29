@@ -53,7 +53,7 @@ Keys are `@chebufit/nutrition/real` and `@chebufit/nutrition/developmentDemo`.
 
 - `getDay(localDate)` → diary, targets and authoritative summary (meal/day/remaining).
   Filter `view.diary.entries` by `meal`; empty meals have zero totals.
-- `addEntry({ localDate, meal, food, quantityGrams })`.
+- `addEntry({ localDate, meal, food, quantityGrams }, action?)`.
 - `updateEntryQuantity(localDate, entryId, grams)`.
 - `moveEntry(localDate, entryId, meal)`; `deleteEntry(localDate, entryId)`.
 - `getTargets`, `setTargets`, `getHistory(from, through)`, `subscribe`.
@@ -64,6 +64,17 @@ not publish an unsaved change or fact. The queue is shared by storage identity
 across services in one JS process, preventing lost concurrent add/edit updates.
 IDs/time are injected for deterministic tests; native composition uses Expo's
 already-installed UUID v4 API. Reads/seed creation do not emit change events.
+
+The application's explicit Add passes an action containing its original local day
+and timestamp. The diary saves that action and the new entry fact together in
+`pendingAdditions`. Tracking-only callers can omit the action. Pending additions
+survive quantity changes, meal moves, and deletion of the entry. Existing diaries
+load without creating pending additions from historical entries.
+
+The application delivers the saved fact through the existing wallet batch and
+acknowledges it after a confirmed outcome. Startup and foreground recovery use
+the original action day, including when the selected diary date differs. Wallet
+identities prevent a repeated delivery from granting another reward.
 
 Local dates are caller-supplied through shared calendar utilities, never inferred
 from UTC timestamps. New days are lazy/independent; previous dates remain editable.
@@ -133,8 +144,8 @@ semantics. Failed writes keep the editor open with a retryable message. The shee
 scrolls with the keyboard and keeps Save reachable; all mutations notify Today.
 
 `/add-food?date=YYYY-MM-DD&meal=breakfast|lunch|dinner|snacks` is a typed navigation
-contract. The Food Catalog feature now implements search and selection using an
-injected development provider. It converts the selected catalog food to a snapshot
+contract. The Food Catalog feature now implements search and selection using a
+provider and a local personal catalog. It converts the selected catalog food to a snapshot
 and persists through NutritionService before optional reward/recent follow-ups.
 Global Quick Add remains unchanged. Seed/read/date-navigation/edit/move/delete
 operations still grant nothing. See `../food-catalog/README.md` for action-day vs
@@ -149,3 +160,20 @@ Run `npm run test:nutrition-ui` for projection, routing context, calendar naviga
 quantity parsing, non-persisting browsing and atomic edit integration checks. Native
 simulator validation additionally exercises the actual UI handlers and inspects
 screenshots, keyboard, persistence and existing Today/Water/Quick Add behavior.
+
+## Daily meal plan
+
+The optional plannedMeals array in nutrition state v1 uses the four canonical
+meal types in diary order. An absent key and an empty array both mean off.
+Malformed or duplicate meal types fail decoding before any write. The plan
+applies daily until changed in Profile and is only displayed on today's page.
+A committed Add that fills the last missing meal today carries completedPlan
+on its pending fact. Existing real entries count, demo seed rows are ignored.
+Edits and settings changes update the displayed coverage without granting a
+reward. Late delivery uses the saved completion and original action day.
+Daily idempotency is enforced by the wallet. Calories and portion sizes are
+independent of this reward.
+
+The open diary checks the local date on focus, foreground and every 30 seconds.
+Today's page follows midnight. Explicit history stays selected. The editor
+shows the original entry date and commits to it even after a day change.

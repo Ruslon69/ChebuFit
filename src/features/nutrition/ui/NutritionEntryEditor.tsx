@@ -10,9 +10,9 @@ import { Button } from '../../../shared/ui/Button';
 import { IconButton } from '../../../shared/ui/IconButton';
 import { tokens as t } from '../../../shared/theme/tokens';
 
-type Props = { entry: NutritionDiaryEntry; copy: NutritionCopy; onClose: () => void;
+type Props = { entry: NutritionDiaryEntry; dateLabel: string; copy: NutritionCopy; onClose: () => void;
   onSave: (grams: number, meal: MealType) => Promise<boolean>; onDelete: () => Promise<boolean> };
-export function NutritionEntryEditor({ entry, copy, onClose, onSave, onDelete }: Props) {
+export function NutritionEntryEditor({ entry, dateLabel, copy, onClose, onSave, onDelete }: Props) {
   const insets = useSafeAreaInsets();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [draft, setDraft] = useState(String(entry.quantity.milliGrams / 1000).replace('.', ','));
@@ -45,6 +45,7 @@ export function NutritionEntryEditor({ entry, copy, onClose, onSave, onDelete }:
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={styles.body}>
             <View>
+              <AppText variant="caption" tone="textSecondary">{dateLabel}</AppText>
               <AppText maxFontSizeMultiplier={t.accessibility.headingTextScale} variant="sectionTitle">{entry.food.name}</AppText>
               {entry.food.brand && <AppText maxFontSizeMultiplier={t.accessibility.bodyTextScale} variant="bodySecondary" tone="textSecondary">{entry.food.brand}</AppText>}
             </View>
